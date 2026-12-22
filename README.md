@@ -1,4 +1,4 @@
-# Agentic Security Demo
+# Agentic Security-In-Depth Demo
 
 **Agentic Security Demo** is a security demonstration of agentic workloads on OpenShift. It shows unsanctioned agents, an identity and supply-chain trust plane, a human approval path, and a week-long campaign that three independent votes have to agree on.
 
