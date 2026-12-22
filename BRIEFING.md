@@ -1,6 +1,6 @@
-# Agentic Security Demo — review briefing
+# Agentic Security In Depth — review briefing
 
-Read this before reviewing the repository. The product name is **Agentic Security Demo**. The git directory, Helm charts, namespaces, and Argo applications stay `acs-ai-overwatch`.
+Read this before reviewing the repository. The product name is **Agentic Security In Depth**. The git directory, Helm charts, namespaces, and Argo applications stay `acs-ai-overwatch`.
 
 This file is the intent. [README.md](README.md) is the menu of what to run. [docs/demo-setup.md](docs/demo-setup.md) is how the cluster is installed. [docs/poc-demo-walkthrough.md](docs/poc-demo-walkthrough.md) is the click path.
 

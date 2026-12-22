@@ -1,6 +1,14 @@
 # Demo setup
 
-Install the PoC after [Red Hat OpenShift](redhat-openshift.md) and [OpenShift AI 3.5](redhat-openshift-ai.md) are in place. How Argo CD is configured, and how to repair a stuck sync, is in [Argo CD GitOps setup and troubleshooting](argocd-gitops.md). Presenting the story is the [PoC demo walkthrough](poc-demo-walkthrough.md).
+**This page is the component reference.** What each piece is, how it is configured, and what it depends on. To *run* a path, use its own runbook:
+
+| Path | Guide |
+| --- | --- |
+| A — actual deployment | [path-a-actual-deployment.md](path-a-actual-deployment.md) |
+| B — live demo | [path-b-live-demo.md](path-b-live-demo.md) |
+| C — probe week and the 3 of 3 vote | [path-c-probe-week.md](path-c-probe-week.md) |
+
+Install the cluster first with [Red Hat OpenShift](redhat-openshift.md) and [OpenShift AI 3.5](redhat-openshift-ai.md). How Argo CD is configured, and how to repair a stuck sync, is in [Argo CD GitOps setup and troubleshooting](argocd-gitops.md). Presenting the story is the [PoC demo walkthrough](poc-demo-walkthrough.md).
 
 ## What you are installing
 

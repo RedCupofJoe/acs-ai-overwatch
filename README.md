@@ -1,6 +1,6 @@
-# Agentic Security Demo
+# Agentic Security In Depth
 
-**Agentic Security Demo** is a security demonstration of agentic workloads on OpenShift. It shows unsanctioned agents, an identity and supply-chain trust plane, a human approval path, and a week-long campaign that three independent votes have to agree on.
+**Agentic Security In Depth** demonstrates layered security controls for agentic workloads on OpenShift. It shows unsanctioned agents, an identity and supply-chain trust plane, a human approval path, and a week-long campaign that three independent votes have to agree on.
 
 The controls are:
 
@@ -10,7 +10,7 @@ The controls are:
 - The Warden for the three votes: ACS, the short-window SVM, and the long-window predictive model
 - Red Hat OpenShift Logging for the probe week
 
-The product name is **Agentic Security Demo**. The git directory, Helm charts, namespaces, and Argo CD Applications are all still `acs-ai-overwatch`. Reviewing rather than running it? Start with [BRIEFING.md](BRIEFING.md).
+The product name is **Agentic Security In Depth**. The git directory, Helm charts, namespaces, and Argo CD Applications are all still `acs-ai-overwatch`. Reviewing rather than running it? Start with [BRIEFING.md](BRIEFING.md).
 
 ## What the demo shows
 
@@ -75,41 +75,20 @@ flowchart LR
   Warden --> Robust["Topology after approval"]
 ```
 
-**Path A — actual deployment.** The platform, the trust plane, and Compliant Chris. Hank, Rosey, and Sam are never created.
+Each path has its own runbook. Pick one and follow it end to end.
+
+| Path | Guide | What it is | Time |
+| --- | --- | --- | --- |
+| **A** | [Path A — actual deployment](docs/path-a-actual-deployment.md) | The platform, the trust plane, and Compliant Chris. Hank, Rosey, and Sam are never created, and policies are in enforce mode from the start | Under an hour after `make lab` |
+| **B** | [Path B — live demo](docs/path-b-live-demo.md) | The full arc in front of an audience: shadow agents in monitor mode, then the trust plane, then enforce and rebuild | Four stages, run when you want each one seen |
+| **C** | [Path C — probe week and the 3 of 3 vote](docs/path-c-probe-week.md) | A second cluster probes this one for seven days, the model trains on day 5, then Pushy Pat's payload is stopped and three votes agree | Seven calendar days. Needs a second cluster |
+
+Path C runs on top of A or B, not instead of them. Start it a week before you need it.
 
 ```bash
-oc apply -k gitops/argocd/
+oc apply -k gitops/argocd/                      # Path A
+oc apply -k gitops/argocd/overlays/demo-wrong   # Path B, stage 1
 ```
-
-**Path B — live demo.** Start with the shadow agents in monitor mode, then add the trust plane once the violations are on screen.
-
-```bash
-oc apply -k gitops/argocd/overlays/demo-wrong
-# after Mattermost shows the violations:
-oc apply -k gitops/argocd/overlays/demo-trust
-./scripts/demo/identify-terminate-rebuild.sh
-```
-
-**Path C — the probe week, before Pushy Pat.** Runs on a cluster that is already on Path A or Path B. It ends when the published model has `source: acs-week`. Start it a week ahead and expect to need a second OpenShift cluster.
-
-1. Confirm quorum defense is on: the investigator, the Warden, Pushy Pat, and CronJob `predictive-corpus-train` all exist. The misbehavior chart is applied, so the probe policies stay in monitor mode and the two Pushy Pat policies are in place for the payload later.
-2. From the repository root, build the three images the week needs. The `pushy-pat` route has to answer before any later payload.
-
-   ```bash
-   oc start-build ai-blurb --from-dir=. --follow -n acs-agent-builder
-   oc start-build predictive-mcp --from-dir=. --follow -n acs-agent-builder
-   oc start-build pushy-pat --from-dir=. --follow -n acs-agent-builder
-   ```
-
-3. Replace Secret `logging-loki-s3` in `openshift-logging` with real object storage so the logging view can show the week. `oc logs` still works before that secret is real.
-4. Start the outside probe. The second cluster is an ordinary OpenShift cluster. The script creates the foothold token in `workload-traffic`, deploys route `ai-blurb`, and starts the hourly CronJob on the outside cluster.
-
-   ```bash
-   scripts/demo/start-exterior-probe.sh --demo demo.kubeconfig --outside outside.kubeconfig
-   ```
-
-5. Leave that CronJob running. Each hour is 19 reads of the AI page and 1 privilege-escalation probe. ACS records the probes and leaves them running.
-6. On day 5, `predictive-corpus-train` labels those calls from ACS alerts and starts `predictive-train`. Path C is finished when ConfigMap `predictive-model` in `acs-investigator` has `source: acs-week`.
 
 ## Demo options
 
@@ -144,11 +123,22 @@ The outside CronJob lives on the second cluster. On this cluster the script crea
 
 ## Guides
 
+**Install the cluster**
+
 1. [Red Hat OpenShift](docs/redhat-openshift.md) — cluster version, storage, namespaces, and what must already be installed.
 2. [Red Hat OpenShift AI setup for a clean build](docs/redhat-openshift-ai.md) — OpenShift AI 3.5, GPUs, and the DataScienceCluster on a cluster that has never run 2.25.
-3. [Demo setup](docs/demo-setup.md) — Path A, Path B, Path C, agent images, Mattermost, ACS, and the trust plane.
-4. [Argo CD GitOps setup and troubleshooting](docs/argocd-gitops.md) — Applications, cluster values, and the failures that stall a sync.
-5. [PoC demo walkthrough (after setup)](docs/poc-demo-walkthrough.md) — the screens and commands for each option above.
+
+**Run a path**
+
+3. [Path A — actual deployment](docs/path-a-actual-deployment.md)
+4. [Path B — live demo](docs/path-b-live-demo.md)
+5. [Path C — probe week and the 3 of 3 vote](docs/path-c-probe-week.md)
+
+**Reference**
+
+6. [Demo setup](docs/demo-setup.md) — what each component is: agent images, shadow agents, approved agents and SPIFFE, TPA, ACS, Mattermost, Quay.
+7. [Argo CD GitOps setup and troubleshooting](docs/argocd-gitops.md) — Applications, cluster values, and the failures that stall a sync.
+8. [PoC demo walkthrough](docs/poc-demo-walkthrough.md) — the screens and the click path when you are presenting.
 
 ## Repository layout
 
