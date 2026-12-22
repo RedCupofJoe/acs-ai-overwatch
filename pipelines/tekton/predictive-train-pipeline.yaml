@@ -1,0 +1,132 @@
+# OpenShift Pipelines: retrain the short-window SVM and the long-window predictive model.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: predictive-automl
+  namespace: acs-agent-builder
+  labels:
+    app.kubernetes.io/part-of: acs-ai-overwatch
+spec:
+  description: Fit the one-class SVM on the 0-12h window and the predictive model on the 12h-6 month window.
+  workspaces:
+    - name: models
+  params:
+    - name: image
+      type: string
+  steps:
+    - name: train
+      image: $(params.image)
+      script: |
+        #!/bin/sh
+        set -eu
+        python3 -m acs_agent.train_predictive \
+          --logs /opt/predictive/fixtures/train.jsonl \
+          --out "$(workspaces.models.path)/model.json"
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: predictive-autorag
+  namespace: acs-agent-builder
+  labels:
+    app.kubernetes.io/part-of: acs-ai-overwatch
+spec:
+  description: Index node-log passages so the investigator can quote them beside the ACS logs.
+  workspaces:
+    - name: models
+  params:
+    - name: image
+      type: string
+  steps:
+    - name: index
+      image: $(params.image)
+      script: |
+        #!/bin/sh
+        set -eu
+        python3 - <<'PY'
+        import json
+        from pathlib import Path
+        dest = Path("$(workspaces.models.path)/model.json")
+        artifact = json.loads(dest.read_text())
+        train = Path("/opt/predictive/fixtures/train.jsonl")
+        passages = []
+        for line in train.read_text().splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            text = str(row.get("text") or "").strip()
+            if text:
+                passages.append({"node": row.get("node", ""), "window": row.get("window", ""), "text": text})
+        artifact["passages"] = passages
+        dest.write_text(json.dumps(artifact))
+        print(f"indexed {len(passages)} passages")
+        PY
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: predictive-publish
+  namespace: acs-agent-builder
+  labels:
+    app.kubernetes.io/part-of: acs-ai-overwatch
+spec:
+  description: Publish the artifact into the predictive-model ConfigMap.
+  workspaces:
+    - name: models
+  params:
+    - name: target-namespace
+      type: string
+      default: acs-investigator
+  steps:
+    - name: publish
+      image: registry.redhat.io/openshift4/ose-cli:latest
+      script: |
+        #!/bin/sh
+        set -eu
+        oc create configmap predictive-model \
+          -n "$(params.target-namespace)" \
+          --from-file=model.json="$(workspaces.models.path)/model.json" \
+          --dry-run=client -o yaml | oc apply -f -
+---
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: predictive-train
+  namespace: acs-agent-builder
+  labels:
+    app.kubernetes.io/part-of: acs-ai-overwatch
+spec:
+  description: Retrain both quorum models and refresh the AutoRAG index.
+  params:
+    - name: image
+      type: string
+      default: image-registry.openshift-image-registry.svc:5000/acs-agent-builder/predictive-mcp:latest
+  workspaces:
+    - name: models
+  tasks:
+    - name: automl
+      taskRef:
+        name: predictive-automl
+      params:
+        - name: image
+          value: $(params.image)
+      workspaces:
+        - name: models
+          workspace: models
+    - name: autorag
+      runAfter: [automl]
+      taskRef:
+        name: predictive-autorag
+      params:
+        - name: image
+          value: $(params.image)
+      workspaces:
+        - name: models
+          workspace: models
+    - name: publish
+      runAfter: [autorag]
+      taskRef:
+        name: predictive-publish
+      workspaces:
+        - name: models
+          workspace: models

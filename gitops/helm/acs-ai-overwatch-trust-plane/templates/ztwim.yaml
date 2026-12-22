@@ -114,5 +114,7 @@ spec:
   podSelector:
     matchLabels:
       acs-ai-overwatch.io/approved: "true"
+  ttl: 1h
+  jwtTtl: 5m
   federatesWith: []
 {{- end }}

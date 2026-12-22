@@ -55,6 +55,7 @@ volumes:
   - secret
 users:
   - system:serviceaccount:{{ .Values.agents.namespace }}:{{ .Values.agents.serviceAccountName }}
+  - system:serviceaccount:{{ .Values.agents.namespace }}:{{ .Values.agents.pushyServiceAccountName }}
 ---
 apiVersion: security.openshift.io/v1
 kind: SecurityContextConstraints

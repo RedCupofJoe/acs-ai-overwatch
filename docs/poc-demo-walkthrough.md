@@ -67,6 +67,43 @@ oc logs -n acs-investigator deploy/acs-investigator --tail=50
 
 Sam answers. His Deployment is the row that omits the telemetry label. In RHACS, open policy `test-range-sneaky-sam-telemetry-violation`. Monitor mode leaves the pod running. The finding is the missing label, which is already true when the pod is admitted. The chat shows the audience that the pod is still serving.
 
+## Quorum and the Warden
+
+After Rosey’s alert is on screen, the investigator pulls that alert from ACS and asks the predictive MCP for two more votes. The short-window model is a one-class SVM. The long-window model is the predictive campaign score. Each votes yes at 70 percent of the peers, leaving out the alerting node. An OpenShift Pipeline named `predictive-train` refits both every 12 hours. `scripts/demo/quorum.sh` loads a fixture and posts one alert so you do not have to wait for that schedule.
+
+```bash
+scripts/demo/quorum.sh isolated
+scripts/demo/quorum.sh caution
+scripts/demo/quorum.sh lockdown
+```
+
+| Fixture | Votes | What the Warden does |
+| --- | --- | --- |
+| isolated | 1 | Least-invasive rebuild of the originating agent. No cooldown. |
+| caution | 2 | That rebuild, plus a certificate-window change that waits until you approve `posture` or cancel it. |
+| lockdown | 3 | A 30-minute countdown. Town Square gets both plans and the time left every 2 minutes. |
+
+On three votes the least-invasive plan rolling-restarts the origin and moves it into a quarantine NetworkPolicy. It runs when the clock hits zero unless you cancel it. Approving it during the countdown runs it immediately. The robust plan whitelists, blacklists, changes that node’s network topology, and redeploys it. It runs only if you approve it, and approval starts it then. Either plan can be cancelled on its own.
+
+```bash
+scripts/demo/quorum.sh approve quarantine
+scripts/demo/quorum.sh approve topology
+scripts/demo/quorum.sh cancel topology
+```
+
+The Overwatch console header shows the Warden’s last quorum and the customer portal version. Shorten `QUORUM_COOLDOWN_SECONDS` and `QUORUM_NOTIFY_INTERVAL_SECONDS` on `deploy/acs-warden` when you want the countdown visible without waiting the default half hour. The cluster defaults stay 1800 and 120.
+
+Pushy Pat takes requests from several users and retries a privileged workload each time. The laptop script spreads six users across four rounds. The default span is 12 hours. `--compress 10m` keeps the same users and rounds and finishes during a walkthrough. `--once` sends a single request. `--feed-quorum` copies the attempt lines into `predictive-score-logs` so the short-window model can see them.
+
+```bash
+scripts/demo/privilege-traffic.sh
+scripts/demo/privilege-traffic.sh --compress 10m
+scripts/demo/privilege-traffic.sh --once
+scripts/demo/privilege-traffic.sh --once --feed-quorum
+```
+
+Policy `test-range-pushy-pat-privilege-escalation` records the sudo process and a privileged container. An alert for Pushy Pat does not rebuild Rosey or Sam. The Warden deletes the escalation pods and restarts Pushy Pat.
+
 ## Trust plane, then terminate and rebuild
 
 ```bash

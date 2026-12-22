@@ -10,6 +10,10 @@
   (dict "name" "remediated-sam" "dockerfile" "agents/remediated-sam/Dockerfile")
   (dict "name" "compliant-chris" "dockerfile" "agents/compliant-chris/Dockerfile")
   (dict "name" "overwatch-console" "dockerfile" "agents/overwatch-console/Dockerfile")
+  (dict "name" "predictive-mcp" "dockerfile" "agents/predictive-mcp/Dockerfile")
+  (dict "name" "acs-warden" "dockerfile" "agents/warden/Dockerfile")
+  (dict "name" "customer-portal" "dockerfile" "agents/customer-portal/Dockerfile")
+  (dict "name" "pushy-pat" "dockerfile" "agents/pushy-pat/Dockerfile")
 }}
 ---
 apiVersion: image.openshift.io/v1

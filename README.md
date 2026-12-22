@@ -24,6 +24,10 @@ flowchart LR
   Wrong["demo-wrong\nHank, Rosey, Sam"] --> Trust["demo-trust\nTPA, SPIRE, Sandbox"]
   Trust --> Rebuild["identify-terminate-rebuild"]
   Rebuild --> Right["Approved Sandboxes"]
+  Alert["ACS alert"] --> Quorum["Investigator quorum"]
+  Quorum --> Warden["Warden"]
+  Warden --> Least["Least invasive plan"]
+  Warden --> Robust["Robust plan after approval"]
 ```
 
 Path A (`oc apply -k gitops/argocd/`) installs the platform, the trust plane, and Compliant Chris, and skips Hank, Rosey, and Sam. Path B starts with `overlays/demo-wrong` and adds `overlays/demo-trust` after the violations are on screen. The steps are in [Demo setup](docs/demo-setup.md).

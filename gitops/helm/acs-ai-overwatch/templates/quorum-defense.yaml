@@ -1,0 +1,443 @@
+{{- if and .Values.components.quorumDefense.enabled (include "acs-ai-overwatch.clusterConfigReady" .) }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.quorumDefense.wardenNamespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+    app.kubernetes.io/name: acs-warden
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: acs-warden
+  namespace: {{ .Values.quorumDefense.wardenNamespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: predictive-train
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: acs-warden
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["spire.spiffe.io"]
+    resources: ["clusterspiffeids"]
+    resourceNames: ["acs-ai-overwatch-approved-agents"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: acs-warden
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: acs-warden
+subjects:
+  - kind: ServiceAccount
+    name: acs-warden
+    namespace: {{ .Values.quorumDefense.wardenNamespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: acs-warden
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/scale"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["get", "create", "patch", "update", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: acs-warden
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: acs-warden
+subjects:
+  - kind: ServiceAccount
+    name: acs-warden
+    namespace: {{ .Values.quorumDefense.wardenNamespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: acs-warden-jobs
+  namespace: {{ .Values.quorumDefense.wardenNamespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: acs-warden-jobs
+  namespace: {{ .Values.quorumDefense.wardenNamespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: acs-warden-jobs
+subjects:
+  - kind: ServiceAccount
+    name: acs-warden
+    namespace: {{ .Values.quorumDefense.wardenNamespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: predictive-train
+  namespace: {{ .Values.investigator.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["predictive-model"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-train
+  namespace: {{ .Values.investigator.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: predictive-train
+subjects:
+  - kind: ServiceAccount
+    name: predictive-train
+    namespace: {{ .Values.builder.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-train-image-puller
+  namespace: {{ .Values.builder.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:image-puller
+subjects:
+  - kind: ServiceAccount
+    name: predictive-train
+    namespace: {{ .Values.builder.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: predictive-train-pipelineruns
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["tekton.dev"]
+    resources: ["pipelineruns"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-train-pipelineruns
+  namespace: {{ .Values.builder.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: predictive-train-pipelineruns
+subjects:
+  - kind: ServiceAccount
+    name: predictive-train
+    namespace: {{ .Values.builder.namespace }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: predictive-score-logs
+  namespace: {{ .Values.investigator.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+data:
+  logs.jsonl: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: predictive-model
+  namespace: {{ .Values.investigator.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+data:
+  model.json: "{}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: predictive-mcp
+  namespace: {{ .Values.investigator.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+    app.kubernetes.io/name: predictive-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: predictive-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: predictive-mcp
+        app.kubernetes.io/part-of: acs-ai-overwatch
+    spec:
+      containers:
+        - name: predictive-mcp
+          image: {{ include "acs-ai-overwatch.agentImage" (dict "root" . "stream" "predictive-mcp" "explicit" .Values.agents.images.predictiveMcp) }}
+          imagePullPolicy: Always
+          env:
+            - name: PREDICTIVE_ARTIFACT
+              value: /opt/predictive/model/model.json
+            - name: PREDICTIVE_SCORE_LOGS
+              value: /opt/predictive/score/logs.jsonl
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: model
+              mountPath: /opt/predictive/model
+              readOnly: true
+            - name: score
+              mountPath: /opt/predictive/score
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+      volumes:
+        - name: model
+          configMap:
+            name: predictive-model
+        - name: score
+          configMap:
+            name: predictive-score-logs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: predictive-mcp
+  namespace: {{ .Values.investigator.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: predictive-mcp
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acs-warden
+  namespace: {{ .Values.quorumDefense.wardenNamespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+    app.kubernetes.io/name: acs-warden
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: acs-warden
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: acs-warden
+        app.kubernetes.io/part-of: acs-ai-overwatch
+    spec:
+      serviceAccountName: acs-warden
+      containers:
+        - name: warden
+          image: {{ include "acs-ai-overwatch.agentImage" (dict "root" . "stream" "acs-warden" "explicit" .Values.agents.images.warden) }}
+          imagePullPolicy: Always
+          env:
+            - name: BUILDER_URL
+              value: {{ include "acs-ai-overwatch.builderUrl" . | quote }}
+            - name: MATTERMOST_WEBHOOK_URL
+              value: {{ include "acs-ai-overwatch.mattermostWebhookUrl" . | quote }}
+            - name: CAMPAIGN_APPROVAL_TOKEN
+              value: {{ .Values.quorumDefense.approvalToken | quote }}
+            - name: QUORUM_COOLDOWN_SECONDS
+              value: {{ .Values.quorumDefense.cooldownSeconds | quote }}
+            - name: QUORUM_NOTIFY_INTERVAL_SECONDS
+              value: {{ .Values.quorumDefense.notifyIntervalSeconds | quote }}
+            - name: WARDEN_NAMESPACE
+              value: {{ .Values.quorumDefense.wardenNamespace | quote }}
+            - name: WARDEN_IMAGE
+              value: {{ include "acs-ai-overwatch.agentImage" (dict "root" . "stream" "acs-warden" "explicit" .Values.agents.images.warden) | quote }}
+            - name: TEST_RANGE_NAMESPACE
+              value: {{ .Values.agents.namespace | quote }}
+            - name: LLM_API_BASE
+              value: {{ include "acs-ai-overwatch.investigatorLlmApiBase" . | quote }}
+            - name: LLM_TLS_VERIFY
+              value: "false"
+            - name: LLM_MODEL
+              value: {{ .Values.investigator.llm.servedModelName | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: acs-warden
+  namespace: {{ .Values.quorumDefense.wardenNamespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: acs-warden
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: predictive-train-pipelinerun
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+data:
+  pipelinerun.yaml: |
+    apiVersion: tekton.dev/v1
+    kind: PipelineRun
+    metadata:
+      generateName: predictive-train-
+      namespace: {{ .Values.builder.namespace }}
+    spec:
+      pipelineRef:
+        name: predictive-train
+      taskRunTemplate:
+        serviceAccountName: predictive-train
+      workspaces:
+        - name: models
+          emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: predictive-train
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+spec:
+  schedule: "0 */12 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: predictive-train
+          containers:
+            - name: trigger
+              image: registry.redhat.io/openshift4/ose-cli:latest
+              command: ["oc", "create", "-f", "/config/pipelinerun.yaml"]
+              volumeMounts:
+                - name: pipelinerun
+                  mountPath: /config
+          volumes:
+            - name: pipelinerun
+              configMap:
+                name: predictive-train-pipelinerun
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-portal
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+    app.kubernetes.io/name: customer-portal
+    app.kubernetes.io/component: portal
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: customer-portal
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: customer-portal
+        app.kubernetes.io/component: portal
+        app.kubernetes.io/part-of: acs-ai-overwatch
+    spec:
+      containers:
+        - name: portal
+          image: {{ include "acs-ai-overwatch.agentImage" (dict "root" . "stream" "customer-portal" "explicit" .Values.agents.images.customerPortal) }}
+          imagePullPolicy: Always
+          env:
+            - name: APP_VERSION
+              value: {{ .Values.quorumDefense.portalVersion | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-portal
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+    app.kubernetes.io/name: customer-portal
+    app.kubernetes.io/component: portal
+spec:
+  selector:
+    app.kubernetes.io/name: customer-portal
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+{{- include "acs-ai-overwatch.agentRoute" (dict "root" . "name" "customer-portal" "port" 8080) }}
+{{- end }}

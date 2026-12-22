@@ -37,6 +37,12 @@ spec:
               value: {{ include "acs-ai-overwatch.mattermostSiteUrl" . | quote }}
             - name: ACS_CENTRAL_URL
               value: {{ include "acs-ai-overwatch.acsCentralUrl" . | quote }}
+            {{- if .Values.components.quorumDefense.enabled }}
+            - name: WARDEN_URL
+              value: http://acs-warden.{{ .Values.quorumDefense.wardenNamespace }}.svc:8080
+            - name: PORTAL_URL
+              value: http://customer-portal.{{ .Values.agents.namespace }}.svc:8080
+            {{- end }}
             - name: OVERWATCH_UI_DIR
               value: /opt/overwatch-console/ui
           ports:

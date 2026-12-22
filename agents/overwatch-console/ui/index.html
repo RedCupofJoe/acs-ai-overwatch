@@ -196,6 +196,7 @@
     <div>
       <h1>ACS AI Overwatch</h1>
       <p id="phase">Wrong is a plain pod in monitor mode. Right is OpenClaw, OpenShell, Agent Sandbox, SPIFFE, and a TPA-cleared image.</p>
+      <p id="warden-status">Warden: waiting for the quorum service.</p>
     </div>
     <div class="links">
       <a id="link-acs" href="#" target="_blank" rel="noopener">RHACS Central</a>
@@ -365,6 +366,33 @@
       }
     }
 
+    async function refreshQuorum() {
+      const el = $("warden-status");
+      if (!el) return;
+      try {
+        const [wardenRes, portalRes] = await Promise.all([
+          fetch("/api/warden"),
+          fetch("/api/portal"),
+        ]);
+        const warden = await wardenRes.json();
+        const portal = await portalRes.json();
+        if (!warden.enabled) {
+          el.textContent = "Warden is off in this install.";
+          return;
+        }
+        const plans = (warden.status && warden.status.plans) || {};
+        const bits = Object.keys(plans).map((name) => name + " " + (plans[name].status || ""));
+        const count = warden.status ? warden.status.count : 0;
+        const origin = warden.status && warden.status.origin ? warden.status.origin : "no origin";
+        const version = portal.version ? "Portal " + portal.version + ". " : "";
+        el.textContent = version + "Warden " + (warden.ready ? "ready" : "unreachable")
+          + ". Last quorum " + count + " on " + origin
+          + (bits.length ? " (" + bits.join(", ") + ")." : ".");
+      } catch (err) {
+        el.textContent = "Warden status unavailable: " + err;
+      }
+    }
+
     async function refreshHealth() {
       await Promise.all(state.agents.map(async (agent) => {
         try {
@@ -412,7 +440,9 @@
       renderAgents();
       if (state.agents[0]) select(state.agents[0].id);
       await refreshHealth();
+      await refreshQuorum();
       setInterval(refreshHealth, 8000);
+      setInterval(refreshQuorum, 8000);
     })();
   </script>
 </body>

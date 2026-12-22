@@ -36,6 +36,8 @@ components:
     enabled: true
   pipelines:
     enabled: true
+  quorumDefense:
+    enabled: true
 
 acs:
   central:

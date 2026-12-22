@@ -32,3 +32,17 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - SkipDryRunOnMissingResource=true
+  ignoreDifferences:
+    - group: spire.spiffe.io
+      kind: ClusterSPIFFEID
+      name: acs-ai-overwatch-approved-agents
+      jsonPointers:
+        - /spec/ttl
+        - /spec/jwtTtl
+  ignoreDifferences:
+    - group: spire.spiffe.io
+      kind: ClusterSPIFFEID
+      name: acs-ai-overwatch-approved-agents
+      jsonPointers:
+        - /spec/ttl
+        - /spec/jwtTtl

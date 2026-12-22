@@ -745,6 +745,25 @@ else
   echo "ConfigMap ${MATTERMOST_NS}/${MATTERMOST_CM} not found — skipping Mattermost notifier setup"
 fi
 
+{{- if .Values.components.quorumDefense.enabled }}
+echo "Minting an ACS API token for the investigator..."
+oc create namespace {{ .Values.investigator.namespace }} --dry-run=client -o yaml | oc apply -f -
+if ! RAW="$(roxctl -e "${CENTRAL_ENDPOINT}" -p "${ADMIN_PASSWORD}" --insecure-skip-tls-verify \
+  central apitoken generate --role Admin --name acs-investigator 2>/tmp/roxctl-token.err)"; then
+  echo "API token generate failed; the investigator will score the webhook payload."
+  cat /tmp/roxctl-token.err >&2 || true
+else
+  TOKEN="$(printf '%s\n' "${RAW}" | awk '/Token:/{print $2; found=1} /^ey/{print; found=1}')"
+  if [ -z "${TOKEN}" ]; then
+    echo "Could not parse the API token; the investigator will score the webhook payload."
+  else
+    printf '%s' "${TOKEN}" | oc create secret generic acs-investigator-central \
+      -n {{ .Values.investigator.namespace }} --from-file=token=/dev/stdin \
+      --dry-run=client -o yaml | oc apply -f -
+  fi
+fi
+{{- end }}
+
 echo "ACS bootstrap complete."
 {{- end }}
 

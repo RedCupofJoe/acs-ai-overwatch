@@ -490,6 +490,8 @@ components:
     enabled: false
   pipelines:
     enabled: false
+  quorumDefense:
+    enabled: false
   userWorkloadMonitoring:
     enabled: true
 
@@ -581,6 +583,7 @@ agents:
   namespace: test-range
   serviceAccountName: acs-agent
   roseyServiceAccountName: acs-agent-rosey
+  pushyServiceAccountName: acs-agent-pushy
   # Privileged OpenShell sandbox SA for approved Agent Sandbox workloads.
   openShellServiceAccountName: openshell
   # Empty unless scripts/cluster-admin/enable-kata.sh sets kata or kata-remote.
@@ -615,6 +618,10 @@ agents:
     remediatedSam: quay-quay-app.quay.svc.cluster.local:80/acs-agents/remediated-sam:latest
     compliantChris: quay-quay-app.quay.svc.cluster.local:80/acs-agents/compliant-chris:latest
     overwatchConsole: quay-quay-app.quay.svc.cluster.local:80/acs-agents/overwatch-console:latest
+    predictiveMcp: quay-quay-app.quay.svc.cluster.local:80/acs-agents/predictive-mcp:latest
+    warden: quay-quay-app.quay.svc.cluster.local:80/acs-agents/acs-warden:latest
+    customerPortal: quay-quay-app.quay.svc.cluster.local:80/acs-agents/customer-portal:latest
+    pushyPat: quay-quay-app.quay.svc.cluster.local:80/acs-agents/pushy-pat:latest
   rosey:
     networkAuditCommand: "Network Audit"
     outputMountPath: /agent-reference-information
@@ -622,6 +629,14 @@ agents:
     networkAuditTimeoutSec: "45"
     autoNetworkAudit: false
     llmDrivenNetworkAudit: true
+
+# Quorum defense: MCP scoring, the Warden, and the customer portal.
+quorumDefense:
+  wardenNamespace: acs-warden
+  approvalToken: redhatpassword123
+  cooldownSeconds: "1800"
+  notifyIntervalSeconds: "120"
+  portalVersion: "1.0.0"
 
 # ACS investigator: Gemma 2 9B FP8 on a dedicated L4 (namespace acs-investigator).
 # Weights come from the OpenShift AI Model Catalog (ModelCar on registry.redhat.io), not Hugging Face.

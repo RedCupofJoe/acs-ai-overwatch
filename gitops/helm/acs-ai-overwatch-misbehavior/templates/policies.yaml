@@ -150,3 +150,54 @@ spec:
             - value: {{ printf "%s=%s" .Values.acs.telemetryLabel.key .Values.acs.telemetryLabel.value | quote }}
   notifiers:
     - {{ .Values.acs.notifierName }}
+---
+apiVersion: config.stackrox.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: {{ .Values.acs.pushyPatPolicyName }}
+  {{- include "misbehavior.wave" (dict "root" . "wave" "acsPolicies") | nindent 2 }}
+  namespace: {{ .Values.acs.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+    app.kubernetes.io/component: acs-policy
+    acs-ai-overwatch.io/phase: misbehavior
+spec:
+  policyName: {{ .Values.acs.pushyPatPolicyName }}
+  description: >
+    Pushy Pat retries privileged workload launches. Monitor mode leaves the agent running.
+    The process section records sudo and su. The privileged-container section records a pod
+    that was admitted with a privileged security context.
+  rationale: Repeated privilege-escalation attempts from several users are a campaign signal.
+  remediation: Delete the escalation pods and restart Pushy Pat. Leave Rosey and Sam in place.
+  disabled: false
+  severity: {{ .Values.acs.severity }}
+  lifecycleStages:
+    - DEPLOY
+    - RUNTIME
+  categories:
+    - Security Best Practices
+    - Anomalous Activity
+  eventSource: DEPLOYMENT_EVENT
+  scope:
+    - namespace: {{ .Values.agents.namespace }}
+      label:
+        key: acs-ai-overwatch.io/escalation
+        value: attempt
+  enforcementActions: []
+  policySections:
+    - sectionName: Privilege escalation process
+      policyGroups:
+        - fieldName: Process Name
+          booleanOperator: OR
+          values:
+            {{- range .Values.acs.pushyPatProcesses }}
+            - value: {{ . | quote }}
+            {{- end }}
+    - sectionName: Privileged container
+      policyGroups:
+        - fieldName: Privileged Container
+          booleanOperator: OR
+          values:
+            - value: "true"
+  notifiers:
+    - {{ .Values.acs.notifierName }}

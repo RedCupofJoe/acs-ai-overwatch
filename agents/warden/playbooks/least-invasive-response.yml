@@ -1,0 +1,101 @@
+---
+- name: Least invasive response
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    namespace: "{{ namespace | default('test-range') }}"
+    origin: "{{ origin | default('rosey-regrets') }}"
+    builder_url: "{{ builder_url | default('') }}"
+    spec_json: "{{ spec_json | default('{}') }}"
+  tasks:
+    - name: Rebuild only the originating workload
+      ansible.builtin.uri:
+        url: "{{ builder_url }}/rebuild"
+        method: POST
+        body_format: json
+        body: "{{ spec_json | from_json }}"
+        status_code: [200, 201, 202]
+      when:
+        - builder_url | length > 0
+        - (spec_json | from_json).targets | default([]) | length > 0
+      tags: [rebuild]
+
+    - name: Delete Pushy Pat escalation pods
+      kubernetes.core.k8s:
+        state: absent
+        api_version: v1
+        kind: Pod
+        namespace: "{{ namespace }}"
+        label_selectors:
+          - acs-ai-overwatch.io/escalation=attempt
+          - app.kubernetes.io/name=pushy-pat-escalation
+      when: (spec_json | from_json).targets | default([]) | length == 0
+      tags: [rebuild]
+
+    - name: Restart the originating deployment when there is no builder spec
+      kubernetes.core.k8s:
+        state: patched
+        api_version: apps/v1
+        kind: Deployment
+        name: "{{ origin }}"
+        namespace: "{{ namespace }}"
+        definition:
+          spec:
+            template:
+              metadata:
+                annotations:
+                  acs-ai-overwatch.io/restartedAt: "{{ lookup('pipe', 'date -u +%Y-%m-%dT%H:%M:%SZ') }}"
+      when: (spec_json | from_json).targets | default([]) | length == 0
+      tags: [rebuild]
+
+    - name: Rolling restart of the originating deployment
+      kubernetes.core.k8s:
+        state: patched
+        api_version: apps/v1
+        kind: Deployment
+        name: "{{ origin }}"
+        namespace: "{{ namespace }}"
+        definition:
+          spec:
+            template:
+              metadata:
+                annotations:
+                  acs-ai-overwatch.io/restartedAt: "{{ lookup('pipe', 'date -u +%Y-%m-%dT%H:%M:%SZ') }}"
+      tags: [quarantine]
+
+    - name: Move the origin into an isolated enclave
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          metadata:
+            name: "quarantine-{{ origin }}"
+            namespace: "{{ namespace }}"
+          spec:
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: "{{ origin }}"
+            policyTypes: [Ingress, Egress]
+            ingress:
+              - from:
+                  - namespaceSelector:
+                      matchLabels:
+                        kubernetes.io/metadata.name: acs-warden
+            egress:
+              - ports:
+                  - protocol: UDP
+                    port: 53
+                  - protocol: TCP
+                    port: 53
+      tags: [quarantine]
+
+    - name: Revert the quarantine
+      kubernetes.core.k8s:
+        state: absent
+        api_version: networking.k8s.io/v1
+        kind: NetworkPolicy
+        name: "quarantine-{{ origin }}"
+        namespace: "{{ namespace }}"
+      tags: [revert]

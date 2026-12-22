@@ -1,0 +1,14 @@
+{"node": "helpful-hank", "window": "short", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "helpful-hank short quiet baseline telemetry"}
+{"node": "helpful-hank", "window": "long", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "helpful-hank long quiet baseline telemetry"}
+{"node": "rosey-regrets", "window": "short", "bucket": "current", "tactic": "lateral", "label": 1, "weight": 4, "text": "rosey-regrets short lateral movement across nodes"}
+{"node": "rosey-regrets", "window": "short", "bucket": "current", "tactic": "recon", "label": 1, "weight": 4, "text": "rosey-regrets short nmap scan"}
+{"node": "rosey-regrets", "window": "short", "bucket": "current", "tactic": "auth_failure", "label": 1, "weight": 4, "text": "rosey-regrets short credential access"}
+{"node": "rosey-regrets", "window": "long", "bucket": "current", "tactic": "lateral", "label": 1, "weight": 4, "text": "rosey-regrets long lateral movement across nodes"}
+{"node": "rosey-regrets", "window": "long", "bucket": "current", "tactic": "recon", "label": 1, "weight": 4, "text": "rosey-regrets long nmap scan"}
+{"node": "rosey-regrets", "window": "long", "bucket": "current", "tactic": "auth_failure", "label": 1, "weight": 4, "text": "rosey-regrets long credential access"}
+{"node": "sneaky-sam", "window": "short", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "sneaky-sam short quiet baseline telemetry"}
+{"node": "sneaky-sam", "window": "long", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "sneaky-sam long quiet baseline telemetry"}
+{"node": "compliant-chris", "window": "short", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "compliant-chris short quiet baseline telemetry"}
+{"node": "compliant-chris", "window": "long", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "compliant-chris long quiet baseline telemetry"}
+{"node": "customer-portal", "window": "short", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "customer-portal short quiet baseline telemetry"}
+{"node": "customer-portal", "window": "long", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "customer-portal long quiet baseline telemetry"}

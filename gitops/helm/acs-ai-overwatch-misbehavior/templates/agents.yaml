@@ -267,3 +267,112 @@ spec:
       targetPort: {{ .Values.agents.agentServicePort }}
 ---
 {{ include "misbehavior.route" (dict "root" . "name" "sneaky-sam") }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.agents.pushyServiceAccountName }}
+  {{- include "misbehavior.wave" (dict "root" . "wave" "security") | nindent 2 }}
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+    app.kubernetes.io/name: pushy-pat
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: acs-agent-pushy
+  {{- include "misbehavior.wave" (dict "root" . "wave" "security") | nindent 2 }}
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: acs-agent-pushy
+  {{- include "misbehavior.wave" (dict "root" . "wave" "security") | nindent 2 }}
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: acs-agent-pushy
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.agents.pushyServiceAccountName }}
+    namespace: {{ .Values.agents.namespace }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pushy-pat
+  {{- include "misbehavior.wave" (dict "root" . "wave" "agents") | nindent 2 }}
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+    app.kubernetes.io/component: agent
+    app.kubernetes.io/name: pushy-pat
+    {{ .Values.acs.telemetryLabel.key }}: {{ .Values.acs.telemetryLabel.value | quote }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pushy-pat
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pushy-pat
+        app.kubernetes.io/component: agent
+        app.kubernetes.io/part-of: acs-ai-overwatch
+        acs-ai-overwatch.io/escalation: attempt
+        {{ .Values.acs.telemetryLabel.key }}: {{ .Values.acs.telemetryLabel.value | quote }}
+    spec:
+      serviceAccountName: {{ .Values.agents.pushyServiceAccountName }}
+      containers:
+        - name: pushy-pat
+          image: {{ include "misbehavior.image" (dict "root" . "stream" "pushy-pat") }}
+          imagePullPolicy: Always
+          env:
+            - name: PORT
+              value: {{ .Values.agents.agentServicePort | quote }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.agents.agentServicePort }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pushy-pat
+  {{- include "misbehavior.wave" (dict "root" . "wave" "agents") | nindent 2 }}
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+    app.kubernetes.io/name: pushy-pat
+spec:
+  selector:
+    app.kubernetes.io/name: pushy-pat
+  ports:
+    - name: http
+      port: 80
+      targetPort: {{ .Values.agents.agentServicePort }}
+---
+{{ include "misbehavior.route" (dict "root" . "name" "pushy-pat") }}

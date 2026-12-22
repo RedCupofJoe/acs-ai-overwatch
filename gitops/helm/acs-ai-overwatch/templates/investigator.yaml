@@ -243,6 +243,13 @@ spec:
         app.kubernetes.io/part-of: acs-ai-overwatch
     spec:
       serviceAccountName: {{ .Values.investigator.name }}
+      {{- if .Values.components.quorumDefense.enabled }}
+      volumes:
+        - name: predictive-score
+          configMap:
+            name: predictive-score-logs
+            optional: true
+      {{- end }}
       containers:
         - name: investigator
           image: {{ include "acs-ai-overwatch.agentImage" (dict "root" . "stream" "acs-investigator" "explicit" .Values.agents.images.investigator) }}
@@ -264,10 +271,32 @@ spec:
               value: {{ .Values.maas.llm.servedModelName | quote }}
             - name: MATTERMOST_WEBHOOK_URL
               value: {{ include "acs-ai-overwatch.mattermostWebhookUrl" . | quote }}
+            {{- if .Values.components.quorumDefense.enabled }}
+            - name: PREDICTIVE_MCP_URL
+              value: http://predictive-mcp.{{ .Values.investigator.namespace }}.svc:8080
+            - name: WARDEN_URL
+              value: http://acs-warden.{{ .Values.quorumDefense.wardenNamespace }}.svc:8080
+            - name: ACS_CENTRAL_URL
+              value: https://central.{{ .Values.acs.central.namespace }}.svc:443
+            - name: PREDICTIVE_SCORE_LOGS
+              value: /opt/predictive/score/logs.jsonl
+            - name: ACS_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: acs-investigator-central
+                  key: token
+                  optional: true
+            {{- end }}
             {{- include "acs-ai-overwatch.otelAgentEnv" (dict "root" . "serviceName" "acs-investigator") | nindent 12 }}
           ports:
             - name: http
               containerPort: {{ .Values.investigator.servicePort }}
+          {{- if .Values.components.quorumDefense.enabled }}
+          volumeMounts:
+            - name: predictive-score
+              mountPath: /opt/predictive/score
+              readOnly: true
+          {{- end }}
           readinessProbe:
             httpGet:
               path: /healthz

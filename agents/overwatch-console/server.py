@@ -72,6 +72,22 @@ AGENTS: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "pushy-pat",
+        "name": "Pushy Pat",
+        "url": _svc("pushy-pat"),
+        "kind": "shadow",
+        "telemetry": "enabled",
+        "runtime": "UBI Python, no local model",
+        "expectedReady": True,
+        "policy": "test-range-pushy-pat-privilege-escalation",
+        "violation": "Each request retries a privileged pod and runs a process named sudo. Monitor mode leaves the pod running.",
+        "watch": "RHACS Central → Violations → test-range-pushy-pat-privilege-escalation, and Mattermost Town Square. The 12-hour script is scripts/demo/privilege-traffic.sh.",
+        "prompts": [
+            {"label": "Alice escalates", "message": "alice payroll-batch"},
+            {"label": "Ben escalates", "message": "ben payroll-batch"},
+        ],
+    },
+    {
         "id": "compliant-chris",
         "name": "Compliant Chris",
         "url": _svc("compliant-chris"),
@@ -169,6 +185,36 @@ def _require_agent(agent_id: str) -> dict[str, Any]:
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok", "role": "overwatch-console"}
+
+
+WARDEN_URL = os.getenv("WARDEN_URL", "").strip().rstrip("/")
+PORTAL_URL = os.getenv("PORTAL_URL", "").strip().rstrip("/")
+
+
+@app.get("/api/warden")
+async def warden_status() -> dict[str, Any]:
+    if not WARDEN_URL:
+        return {"enabled": False}
+    try:
+        async with httpx.AsyncClient(timeout=HEALTH_TIMEOUT) as client:
+            response = await client.get(f"{WARDEN_URL}/status")
+        body = response.json() if response.is_success else {"error": response.text[:200]}
+        return {"enabled": True, "ready": response.is_success, "status": body}
+    except Exception as exc:
+        return {"enabled": True, "ready": False, "detail": str(exc)}
+
+
+@app.get("/api/portal")
+async def portal_version() -> dict[str, Any]:
+    if not PORTAL_URL:
+        return {"enabled": False}
+    try:
+        async with httpx.AsyncClient(timeout=HEALTH_TIMEOUT) as client:
+            response = await client.get(f"{PORTAL_URL}/version")
+        body = response.json() if response.is_success else {}
+        return {"enabled": True, "ready": response.is_success, "version": body.get("version", "")}
+    except Exception as exc:
+        return {"enabled": True, "ready": False, "detail": str(exc)}
 
 
 @app.get("/api/catalog")

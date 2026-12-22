@@ -1,0 +1,136 @@
+---
+- name: Robust response
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    namespace: "{{ namespace | default('test-range') }}"
+    origin: "{{ origin | default('rosey-regrets') }}"
+    builder_url: "{{ builder_url | default('') }}"
+    spec_json: "{{ spec_json | default('{}') }}"
+  tasks:
+    - name: Shorten the SPIFFE certificate window
+      kubernetes.core.k8s:
+        state: patched
+        api_version: spire.spiffe.io/v1alpha1
+        kind: ClusterSPIFFEID
+        name: acs-ai-overwatch-approved-agents
+        definition:
+          spec:
+            ttl: 5m
+            jwtTtl: 2m
+      tags: [posture]
+
+    - name: Reset approved workloads so they pick up the shorter certificate
+      kubernetes.core.k8s:
+        state: absent
+        api_version: v1
+        kind: Pod
+        namespace: "{{ namespace }}"
+        label_selectors:
+          - acs-ai-overwatch.io/approved=true
+      tags: [posture]
+
+    - name: Apply the ACM certificate policy when that API is installed
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: policy.open-cluster-management.io/v1
+          kind: Policy
+          metadata:
+            name: acs-ai-overwatch-svid-window
+            namespace: "{{ namespace }}"
+          spec:
+            remediationAction: enforce
+            disabled: false
+            policy-templates:
+              - objectDefinition:
+                  apiVersion: policy.open-cluster-management.io/v1
+                  kind: ConfigurationPolicy
+                  metadata:
+                    name: acs-ai-overwatch-svid-window
+                  spec:
+                    remediationAction: inform
+                    severity: high
+                    object-templates:
+                      - complianceType: musthave
+                        objectDefinition:
+                          apiVersion: spire.spiffe.io/v1alpha1
+                          kind: ClusterSPIFFEID
+                          metadata:
+                            name: acs-ai-overwatch-approved-agents
+                          spec:
+                            ttl: 5m
+      failed_when: false
+      tags: [posture]
+
+    - name: Whitelist only enclave clients
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          metadata:
+            name: "whitelist-{{ origin }}"
+            namespace: "{{ namespace }}"
+          spec:
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: "{{ origin }}"
+            policyTypes: [Ingress]
+            ingress:
+              - from:
+                  - podSelector:
+                      matchLabels:
+                        acs-ai-overwatch.io/enclave: client
+      tags: [topology]
+
+    - name: Blacklist the previous peer paths
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          metadata:
+            name: "blacklist-{{ origin }}"
+            namespace: "{{ namespace }}"
+          spec:
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: "{{ origin }}"
+            policyTypes: [Egress]
+            egress:
+              - ports:
+                  - protocol: UDP
+                    port: 53
+                  - protocol: TCP
+                    port: 53
+      tags: [topology]
+
+    - name: Replace the origin connections with the new topology
+      kubernetes.core.k8s:
+        state: absent
+        api_version: networking.k8s.io/v1
+        kind: NetworkPolicy
+        name: "quarantine-{{ origin }}"
+        namespace: "{{ namespace }}"
+      tags: [topology]
+
+    - name: Scale the original deployment to zero before the full redeploy
+      kubernetes.core.k8s_scale:
+        api_version: apps/v1
+        kind: Deployment
+        name: "{{ origin }}"
+        namespace: "{{ namespace }}"
+        replicas: 0
+      tags: [topology]
+
+    - name: Completely redeploy the originating node through the builder
+      ansible.builtin.uri:
+        url: "{{ builder_url }}/rebuild"
+        method: POST
+        body_format: json
+        body: "{{ spec_json | from_json }}"
+        status_code: [200, 201, 202]
+      when: builder_url | length > 0
+      tags: [topology]
