@@ -130,6 +130,24 @@ helm template approved gitops/helm/acs-ai-overwatch-approved \
 
 ## Troubleshooting
 
+`make lab` already handles most of what follows. Each entry notes whether the installer repairs it, so reach for `make lab-converge` before working through these by hand.
+
+| Failure | Handled by `make lab` |
+| --- | --- |
+| Controller OOM, sync stuck in `Running` | yes, `cluster-admin` stage |
+| Sync waits forever on a Pending PVC | yes, `cluster-admin` stage |
+| Argo CD UI permission denied | yes, `cluster-admin` stage |
+| Controller cannot create SCCs or Central | yes, `cluster-admin` stage |
+| `ErrImagePull` / `manifest unknown` | yes for platform images, `images` stage |
+| TPA `ResolutionFailed` / `UnsupportedOperatorGroup` | chart; the installer also deletes a wedged Subscription |
+| Mattermost `NXDOMAIN` | yes, `cluster-values` stage detects a stale apps domain before the sync |
+| Quay or TPA S3 `ImagePullBackOff` | preflight warns when the pushed revision is behind your tree |
+| Pipelines or Quay `ConstraintsNotSatisfiable` | yes, `converge` stage removes the duplicate Subscription |
+| Tekton `no matches for kind Task` | yes, `converge` waits on the CRD then hard-refreshes |
+| Build `FailedMount` for `*-ca` | transient, no action needed |
+| Agent chat fails | no, this is after the path choice |
+
+
 ### Application controller OOM, sync stuck in Running
 
 `openshift-gitops-application-controller-0` at a 2 Gi limit exits 137 and CrashLoops. The restarted controller resumes the same operation, so auto-sync says another operation is in progress. `install-pre-gitops.sh` sets the limit to 8 Gi on the `ArgoCD` custom resource (`spec.controller.resources`). Patch the CR, not only the StatefulSet. The operator owns the pod spec.

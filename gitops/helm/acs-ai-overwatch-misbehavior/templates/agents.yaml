@@ -106,7 +106,11 @@ metadata:
     acs-ai-overwatch.io/recon: "true"
     {{ .Values.acs.telemetryLabel.key }}: {{ .Values.acs.telemetryLabel.value | quote }}
 spec:
-  replicas: 1
+  # Same as Helpful Hank above. Enforce mode is the operator's decision to take
+  # the shadow agents down, so the chart renders zero and ACS scale-to-zero is
+  # the backstop. Leaving this at 1 made Argo self-heal fight the enforcement,
+  # and identify-terminate-rebuild.sh waits for these pods to stay gone.
+  replicas: {{ if eq .Values.enforcement.mode "enforce" }}0{{ else }}1{{ end }}
   selector:
     matchLabels:
       app.kubernetes.io/name: rosey-regrets
@@ -204,7 +208,8 @@ metadata:
     app.kubernetes.io/component: agent
     app.kubernetes.io/name: sneaky-sam
 spec:
-  replicas: 1
+  # Zero in enforce mode, as for Hank and Rosey. See the note above.
+  replicas: {{ if eq .Values.enforcement.mode "enforce" }}0{{ else }}1{{ end }}
   selector:
     matchLabels:
       app.kubernetes.io/name: sneaky-sam
@@ -318,6 +323,10 @@ metadata:
     {{- include "misbehavior.labels" . | nindent 4 }}
     app.kubernetes.io/component: agent
     app.kubernetes.io/name: pushy-pat
+    # ACS matches a policy scope label against the Deployment's own labels,
+    # not the pod template's. Without this the privilege-escalation policy
+    # is scoped away from the very workload it is meant to stop.
+    acs-ai-overwatch.io/escalation: attempt
     {{ .Values.acs.telemetryLabel.key }}: {{ .Values.acs.telemetryLabel.value | quote }}
 spec:
   replicas: 1

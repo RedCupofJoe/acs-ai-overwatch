@@ -20,6 +20,15 @@ Path A and the misbehavior Application both want to own the same `SecurityPolicy
 
 ```bash
 oc login
+make lab
+```
+
+`make lab` is the whole of this section, converged automatically and stopping at the path choice. It wraps the manual sequence below, waits on each operator and CRD rather than guessing, and repairs the known stalls in the [GitOps guide](argocd-gitops.md) as it meets them. Re-running is safe; `./scripts/lab-up.sh --from <stage>` resumes.
+
+The manual equivalent, if you want to drive it yourself or a stage has failed:
+
+```bash
+oc login
 ./scripts/check-prereqs.sh
 ./scripts/cluster-admin/install-pre-gitops.sh
 ./scripts/cluster-admin/05-apply-platform-prep.sh

@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import ssl
 import urllib.error
 import urllib.parse
@@ -63,6 +64,16 @@ def _moment(value: str) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
+def _alerted(pod: str, alert_text: str) -> bool:
+    """Whole-name match for a probe pod inside the serialised alerts.
+
+    A plain substring test makes probe-sudo-1 match probe-sudo-10 through
+    probe-sudo-19, so early hours inherit later hours' alerts. The trailing
+    boundary is what separates them: 1 followed by 0 is not a word boundary.
+    """
+    return re.search(rf"\b{re.escape(pod.lower())}\b", alert_text) is not None
+
+
 def label_events(events: list[dict[str, Any]], alerts: list[dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
     """One quiet row per node-hour, plus a bad row when ACS flagged that hour's probe.
 
@@ -80,7 +91,7 @@ def label_events(events: list[dict[str, Any]], alerts: list[dict[str, Any]], now
         stamp = moment.strftime("%Y%m%dT%H")
         kind = str(event.get("kind") or "read")
         pod = str(event.get("pod") or "")
-        flagged = kind == "probe" and bool(pod) and pod.lower() in alert_text
+        flagged = kind == "probe" and bool(pod) and _alerted(pod, alert_text)
         if flagged:
             rows.append(
                 {
@@ -163,7 +174,12 @@ def _alerts(namespace: str) -> list[dict[str, Any]]:
     token = _secret_token(investigator, "acs-investigator-central")
     if not token:
         raise RuntimeError("ACS token secret is empty")
-    query = urllib.parse.urlencode({"query": f"Namespace:{namespace}"})
+    # Probe pods are deleted every hour, so by day 5 nearly every probe alert
+    # has been resolved. A query that does not name a violation state returns
+    # active alerts only, which would leave the week with no bad lines at all.
+    query = urllib.parse.urlencode(
+        {"query": f"Namespace:{namespace}+Violation State:ACTIVE,RESOLVED"}
+    )
     request = urllib.request.Request(
         f"{base}/v1/alerts?{query}",
         headers={"Authorization": f"Bearer {token}"},
@@ -194,6 +210,25 @@ def _write_configmap(namespace: str, name: str, key: str, text: str) -> None:
         raise RuntimeError(raw[:300])
 
 
+def _models_workspace() -> dict[str, Any]:
+    """A volumeClaimTemplate, not an emptyDir.
+
+    automl writes model.json, autorag edits it, publish reads it. An emptyDir
+    workspace is created per TaskRun, so the artifact would not survive the
+    first hand-off. The claim is deleted with the PipelineRun.
+    """
+    claim: dict[str, Any] = {
+        "spec": {
+            "accessModes": ["ReadWriteOnce"],
+            "resources": {"requests": {"storage": os.getenv("MODELS_STORAGE_SIZE", "1Gi")}},
+        }
+    }
+    storage_class = os.getenv("MODELS_STORAGE_CLASS", "").strip()
+    if storage_class:
+        claim["spec"]["storageClassName"] = storage_class
+    return {"name": "models", "volumeClaimTemplate": claim}
+
+
 def _start_pipeline(namespace: str) -> None:
     body = {
         "apiVersion": "tekton.dev/v1",
@@ -203,8 +238,11 @@ def _start_pipeline(namespace: str) -> None:
             "pipelineRef": {"name": "predictive-train"},
             "taskRunTemplate": {"serviceAccountName": "predictive-train"},
             "workspaces": [
-                {"name": "models", "emptyDir": {}},
-                {"name": "corpus", "persistentVolumeClaim": {"claimName": "predictive-corpus"}},
+                _models_workspace(),
+                # The corpus is read-only and comes from the ConfigMap this job
+                # just wrote. The PVC is ReadWriteOnce and this pod still holds
+                # it, so binding it here risks a multi-attach stall.
+                {"name": "corpus", "configMap": {"name": "predictive-corpus-file", "optional": True}},
             ],
         },
     }

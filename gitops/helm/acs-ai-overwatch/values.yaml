@@ -643,6 +643,9 @@ quorumDefense:
     trainAfterDays: "5"
     probeDays: "7"
     storage: 1Gi
+    # Claim for the predictive-train "models" workspace. automl, autorag and
+    # publish hand model.json along it, so it cannot be an emptyDir.
+    modelsStorage: 1Gi
 
 # ACS investigator: Gemma 2 9B FP8 on a dedicated L4 (namespace acs-investigator).
 # Weights come from the OpenShift AI Model Catalog (ModelCar on registry.redhat.io), not Hugging Face.

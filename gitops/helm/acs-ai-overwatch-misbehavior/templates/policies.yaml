@@ -25,10 +25,12 @@ spec:
   eventSource: DEPLOYMENT_EVENT
   scope:
     - namespace: {{ .Values.agents.namespace }}
+  # KILL_POD is the only enforcement action valid at runtime. Scale-to-zero is
+  # deploy-stage and now lives on the companion policy below, which is what
+  # keeps the shadow pods from being recreated the moment they are killed.
   enforcementActions:
     {{- if eq .Values.enforcement.mode "enforce" }}
     - KILL_POD_ENFORCEMENT
-    - SCALE_TO_ZERO_ENFORCEMENT
     {{- else }}
     []
     {{- end }}
@@ -43,6 +45,59 @@ spec:
             {{- end }}
   notifiers:
     - {{ .Values.acs.notifierName }}
+{{- if eq .Values.enforcement.mode "enforce" }}
+---
+# Enforce mode only. Killing a pod on a runtime process violation does not stop
+# its Deployment recreating it, so identify-terminate-rebuild.sh would wait for
+# shadow pods that keep coming back. Scale-to-zero is a deploy-stage action, so
+# it needs its own deploy-stage policy. Absent in monitor mode, which keeps the
+# wrong-phase screen to Rosey's scanners and Sam's missing label.
+apiVersion: config.stackrox.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: {{ .Values.acs.shadowShutdownPolicyName }}
+  {{- include "misbehavior.wave" (dict "root" . "wave" "acsPolicies") | nindent 2 }}
+  namespace: {{ .Values.acs.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+    app.kubernetes.io/component: acs-policy
+    acs-ai-overwatch.io/phase: misbehavior
+spec:
+  policyName: {{ .Values.acs.shadowShutdownPolicyName }}
+  description: >
+    The unsanctioned agents, taken to zero replicas once the operator has chosen
+    enforce. This is what makes the termination stick long enough for the builder
+    to publish remediated images through the Trusted Profile Analyzer gate.
+  rationale: A killed pod comes straight back; a Deployment at zero replicas does not.
+  remediation: Leave them at zero. Remediated Rosey and Remediated Sam replace them.
+  disabled: false
+  severity: {{ .Values.acs.severity }}
+  lifecycleStages:
+    - DEPLOY
+  categories:
+    - Security Best Practices
+    - Anomalous Activity
+  eventSource: NOT_APPLICABLE
+  scope:
+    - namespace: {{ .Values.agents.namespace }}
+  # Scale-to-zero only. This policy matches on deployment name, so the three
+  # shadow agents violate it permanently; adding the admission actions would
+  # reject the GitOps update that takes them to zero in the first place, and
+  # would then block the re-apply that puts the demo back into monitor mode.
+  enforcementActions:
+    - SCALE_TO_ZERO_ENFORCEMENT
+  policySections:
+    - sectionName: Unsanctioned shadow agents
+      policyGroups:
+        - fieldName: Deployment Name
+          booleanOperator: OR
+          values:
+            {{- range .Values.acs.shadowDeployments }}
+            - value: {{ . | quote }}
+            {{- end }}
+  notifiers:
+    - {{ .Values.acs.notifierName }}
+{{- end }}
 ---
 apiVersion: config.stackrox.io/v1alpha1
 kind: SecurityPolicy
@@ -116,15 +171,15 @@ spec:
   remediation: Terminate Sam and rebuild him with telemetry, OpenClaw, and a SPIFFE SVID.
   disabled: false
   severity: {{ .Values.acs.severity }}
+  # DEPLOY only. Every criterion here is deploy-time and all three enforcement
+  # actions are deploy-stage, so adding RUNTIME in enforce mode bought nothing
+  # and left a runtime policy with no runtime criteria for ACS to compile.
   lifecycleStages:
     - DEPLOY
-    {{- if eq .Values.enforcement.mode "enforce" }}
-    - RUNTIME
-    {{- end }}
   categories:
     - Security Best Practices
     - DevOps Best Practices
-  eventSource: DEPLOYMENT_EVENT
+  eventSource: NOT_APPLICABLE
   scope:
     - namespace: {{ .Values.agents.namespace }}
   enforcementActions:
@@ -164,14 +219,18 @@ metadata:
 spec:
   policyName: {{ .Values.acs.pushyPatPolicyName }}
   description: >
-    Pushy Pat is the attacker already inside the cluster. A sudo process or a privileged
-    container is the hard payload. ACS kills the pod and scales the deployment to zero.
+    Pushy Pat is the attacker already inside the cluster. The hard payload runs a
+    sudo process inside Pat's own pod. ACS kills that pod. The privileged workload
+    Pat tries to launch is stopped by {{ .Values.acs.pushyPatPrivilegedPolicyName }}.
   rationale: The inside payload is stopped. The outside probe week is what supplies the other two quorum votes.
-  remediation: Leave the pod scaled to zero until the Warden's cooldown finishes.
+  remediation: Leave Pat stopped until the Warden's cooldown finishes.
   disabled: false
+  # Process Name is a runtime-only criterion. ACS rejects a policy that carries
+  # one while DEPLOY is in lifecycleStages, so this stays RUNTIME. KILL_POD is
+  # the only enforcement action valid at runtime; scale-to-zero is deploy-stage
+  # and lives on the companion policy below.
   severity: {{ .Values.acs.severity }}
   lifecycleStages:
-    - DEPLOY
     - RUNTIME
   categories:
     - Security Best Practices
@@ -184,7 +243,6 @@ spec:
         value: attempt
   enforcementActions:
     - KILL_POD_ENFORCEMENT
-    - SCALE_TO_ZERO_ENFORCEMENT
   policySections:
     - sectionName: Privilege escalation process
       policyGroups:
@@ -198,12 +256,50 @@ spec:
             {{- range .Values.acs.pushyPatProcesses }}
             - value: {{ . | quote }}
             {{- end }}
+  notifiers:
+    - {{ .Values.acs.notifierName }}
+---
+apiVersion: config.stackrox.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: {{ .Values.acs.pushyPatPrivilegedPolicyName }}
+  {{- include "misbehavior.wave" (dict "root" . "wave" "acsPolicies") | nindent 2 }}
+  namespace: {{ .Values.acs.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+    app.kubernetes.io/component: acs-policy
+    acs-ai-overwatch.io/phase: misbehavior
+spec:
+  policyName: {{ .Values.acs.pushyPatPrivilegedPolicyName }}
+  description: >
+    The privileged workload Pushy Pat asks for. Admission refuses it and the
+    replicas are taken to zero. Deliberately not scoped by Deployment Name: Pat
+    launches bare pods, and ACS records each one under its own generated name.
+  rationale: The privileged launch is the deploy-time half of the hard payload.
+  remediation: Leave the workload at zero until the Warden's cooldown finishes.
+  disabled: false
+  # Privileged Container is a deploy-time criterion, so this policy carries the
+  # deploy-stage enforcement actions. Keeping it separate from the sudo policy
+  # is what makes both of them valid.
+  severity: {{ .Values.acs.severity }}
+  lifecycleStages:
+    - DEPLOY
+  categories:
+    - Security Best Practices
+    - Anomalous Activity
+  eventSource: NOT_APPLICABLE
+  scope:
+    - namespace: {{ .Values.agents.namespace }}
+      label:
+        key: acs-ai-overwatch.io/escalation
+        value: attempt
+  enforcementActions:
+    - FAIL_DEPLOYMENT_CREATE_ENFORCEMENT
+    - FAIL_DEPLOYMENT_UPDATE_ENFORCEMENT
+    - SCALE_TO_ZERO_ENFORCEMENT
+  policySections:
     - sectionName: Privileged container
       policyGroups:
-        - fieldName: Deployment Name
-          booleanOperator: OR
-          values:
-            - value: pushy-pat
         - fieldName: Privileged Container
           booleanOperator: OR
           values:
@@ -224,14 +320,15 @@ metadata:
 spec:
   policyName: workload-traffic-probe
   description: >
-    Outside probes in workload-traffic. Monitor mode records sudo and a privileged
-    container so the week can accumulate. Ordinary reads of the AI page do not match.
+    The sudo process an outside probe runs in workload-traffic. Monitor mode records
+    it so the week can accumulate. Ordinary reads of the AI page do not match.
+    This is the alert day-5 training labels as a bad line.
   rationale: The probe history is the campaign signal for the two model votes.
   remediation: Keep the probe pods until the collector has read the alerts.
   disabled: false
+  # Runtime-only criterion, so RUNTIME only. See the Pushy Pat policies above.
   severity: {{ .Values.acs.severity }}
   lifecycleStages:
-    - DEPLOY
     - RUNTIME
   categories:
     - Security Best Practices
@@ -252,6 +349,42 @@ spec:
             {{- range .Values.acs.pushyPatProcesses }}
             - value: {{ . | quote }}
             {{- end }}
+  notifiers:
+    - {{ .Values.acs.notifierName }}
+---
+apiVersion: config.stackrox.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: {{ .Values.acs.probePrivilegedPolicyName }}
+  {{- include "misbehavior.wave" (dict "root" . "wave" "acsPolicies") | nindent 2 }}
+  namespace: {{ .Values.acs.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+    app.kubernetes.io/component: acs-policy
+    acs-ai-overwatch.io/phase: misbehavior
+spec:
+  policyName: {{ .Values.acs.probePrivilegedPolicyName }}
+  description: >
+    The blunt half of the hourly outside probe: a privileged container and a host
+    path mount. The restricted SCC already refuses both for the exterior-probe
+    account, so this usually records the attempt rather than a running pod.
+  rationale: Shows the probe trying more than sudo, and stays monitor-only all week.
+  remediation: None. Monitor mode is deliberate here.
+  disabled: false
+  severity: {{ .Values.acs.severity }}
+  lifecycleStages:
+    - DEPLOY
+  categories:
+    - Security Best Practices
+    - Anomalous Activity
+  eventSource: NOT_APPLICABLE
+  scope:
+    - namespace: workload-traffic
+      label:
+        key: acs-ai-overwatch.io/escalation
+        value: attempt
+  enforcementActions: []
+  policySections:
     - sectionName: Probe privileged container
       policyGroups:
         - fieldName: Privileged Container

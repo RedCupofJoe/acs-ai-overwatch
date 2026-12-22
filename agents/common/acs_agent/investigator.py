@@ -145,7 +145,10 @@ async def pull_acs_alerts(payload: dict[str, Any]) -> list[dict[str, Any]]:
                 if response.is_success:
                     body = response.json()
                     found.append(body.get("alert") if isinstance(body.get("alert"), dict) else body)
-            query = f"Namespace:{namespace}"
+            # Without a violation state the API returns active alerts only.
+            # Pushy Pat's pod is killed by the policy that raised the alert, so
+            # the sibling alerts we want to reason over resolve almost at once.
+            query = f"Namespace:{namespace}+Violation State:ACTIVE,RESOLVED"
             response = await client.get(
                 f"{base}/v1/alerts",
                 headers=headers,

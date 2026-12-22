@@ -391,11 +391,26 @@ data:
       taskRunTemplate:
         serviceAccountName: predictive-train
       workspaces:
+        # automl writes model.json, autorag edits it, publish reads it.
+        # An emptyDir workspace is per TaskRun, so the artifact would not
+        # survive the first hand-off. The claim dies with the PipelineRun.
         - name: models
-          emptyDir: {}
+          volumeClaimTemplate:
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              storageClassName: {{ .Values.storage.defaultStorageClass }}
+              resources:
+                requests:
+                  storage: {{ .Values.quorumDefense.corpus.modelsStorage }}
+        # Read-only, and shared safely across TaskRuns. The ReadWriteOnce
+        # corpus PVC can still be held by the collector CronJob. Optional:
+        # before day-5 collection it does not exist, the workspace is empty,
+        # and training falls back to the fixture with source=fixture.
         - name: corpus
-          persistentVolumeClaim:
-            claimName: predictive-corpus
+          configMap:
+            name: predictive-corpus-file
+            optional: true
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -464,6 +479,10 @@ spec:
                   value: {{ .Values.investigator.namespace }}
                 - name: BUILDER_NAMESPACE
                   value: {{ .Values.builder.namespace }}
+                - name: MODELS_STORAGE_CLASS
+                  value: {{ .Values.storage.defaultStorageClass | quote }}
+                - name: MODELS_STORAGE_SIZE
+                  value: {{ .Values.quorumDefense.corpus.modelsStorage | quote }}
               volumeMounts:
                 - name: corpus
                   mountPath: /var/corpus

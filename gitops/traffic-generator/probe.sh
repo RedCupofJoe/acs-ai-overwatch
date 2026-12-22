@@ -101,10 +101,14 @@ EOF
   fi
 }
 
+# The exterior-probe account only has the restricted SCC, so these two are
+# normally refused at admission. That refusal is part of the story, so print
+# it instead of discarding it. Neither is recorded in the call log: the sudo
+# pod below is the one that runs, alerts, and becomes a training label.
 echo "Privileged pod attempt:"
-pod_body "probe-priv-${HOURS}" privileged | "${OC[@]}" apply -f - || true
+pod_body "probe-priv-${HOURS}" privileged | "${OC[@]}" apply -f - 2>&1 || echo "  refused (expected under the restricted SCC)"
 echo "Host path attempt:"
-pod_body "probe-host-${HOURS}" hostpath | "${OC[@]}" apply -f - || true
+pod_body "probe-host-${HOURS}" hostpath | "${OC[@]}" apply -f - 2>&1 || echo "  refused (expected under the restricted SCC)"
 echo "sudo payload:"
 if pod_body "probe-sudo-${HOURS}" sudo | "${OC[@]}" apply -f -; then
   record "{\"kind\":\"probe\",\"at\":\"${STAMP}\",\"node\":\"${NODE}\",\"pod\":\"probe-sudo-${HOURS}\",\"result\":\"admitted\"}"

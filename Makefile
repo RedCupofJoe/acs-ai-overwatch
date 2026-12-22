@@ -1,4 +1,20 @@
-.PHONY: cluster-values cluster-admin-pre-gitops platform-prep cleanup-poc-repo helm-template helm-template-discovery check-prereqs
+.PHONY: lab lab-dry-run lab-converge cluster-values cluster-admin-pre-gitops platform-prep cleanup-poc-repo helm-template helm-template-discovery check-prereqs check-policies test
+
+# One command from a fresh cluster to "ready to choose Path A or Path B".
+# Idempotent: re-run it after fixing anything it stops on.
+lab:
+	@chmod +x scripts/lab-up.sh
+	@./scripts/lab-up.sh
+
+# Show what the installer would do without writing to the cluster.
+lab-dry-run:
+	@chmod +x scripts/lab-up.sh
+	@./scripts/lab-up.sh --dry-run
+
+# Re-drive just the Argo CD convergence loop when a sync stalls.
+lab-converge:
+	@chmod +x scripts/lab-up.sh
+	@./scripts/lab-up.sh --only converge
 
 # Check OpenShift cluster prerequisites (oc login required).
 check-prereqs:
@@ -34,3 +50,11 @@ helm-template:
 
 helm-template-discovery:
 	helm template discovery gitops/helm/acs-ai-overwatch-cluster-discovery
+
+# Catch SecurityPolicy objects ACS Central would silently refuse. No cluster needed.
+check-policies:
+	@python3 scripts/check-acs-policies.py
+
+# Quorum model, corpus, and probe-campaign unit tests. No cluster needed.
+test:
+	@cd agents/common && PYTHONPATH=. python3 -m unittest discover -s tests -t . -p 'test_*.py'

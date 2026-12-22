@@ -6,7 +6,13 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from acs_agent.campaign import NODES, quorum_count, score_acs_logs, score_models, train_models
-from acs_agent.collect_probes import both_labels, calls_for_hour, label_events, phase
+from acs_agent.collect_probes import (
+    _models_workspace,
+    both_labels,
+    calls_for_hour,
+    label_events,
+    phase,
+)
 
 
 class ProbeMixTests(unittest.TestCase):
@@ -43,6 +49,37 @@ class ProbeMixTests(unittest.TestCase):
         older["at"] = (moment - timedelta(hours=13)).strftime("%Y-%m-%dT%H:%M:%SZ")
         long_row = label_events([older], alerts, moment)[0]
         self.assertEqual(long_row["window"], "long")
+
+
+class PipelineWorkspaceTests(unittest.TestCase):
+    def test_models_workspace_is_a_claim_not_an_emptydir(self) -> None:
+        """automl, autorag and publish hand model.json along this workspace.
+
+        Tekton gives each TaskRun its own emptyDir, so an emptyDir binding
+        loses the artifact at the first hand-off and publish never runs.
+        """
+        workspace = _models_workspace()
+        self.assertEqual(workspace["name"], "models")
+        self.assertNotIn("emptyDir", workspace)
+        spec = workspace["volumeClaimTemplate"]["spec"]
+        self.assertEqual(spec["accessModes"], ["ReadWriteOnce"])
+        self.assertTrue(spec["resources"]["requests"]["storage"])
+
+
+class ProbeLabelMatchTests(unittest.TestCase):
+    def test_one_hours_alert_does_not_label_a_different_hour(self) -> None:
+        moment = datetime(2026, 12, 21, 15, 0, tzinfo=timezone.utc)
+        events = []
+        for hour in (1, 10):
+            batch = calls_for_hour(hour, moment)
+            events.extend(call for call in batch if call["kind"] == "probe")
+        # Only hour 10's pod is in the alerts. A substring test would match
+        # probe-sudo-1 inside probe-sudo-10 and label both hours bad.
+        alerts = [{"deployment": {"name": "probe-sudo-10"}, "process": "sudo"}]
+        rows = label_events(events, alerts, moment)
+        bad = [row for row in rows if row["label"] == 1]
+        self.assertEqual(len(bad), 1)
+        self.assertIn("probe-sudo-10", bad[0]["text"])
 
 
 class ThreeVoteTests(unittest.TestCase):

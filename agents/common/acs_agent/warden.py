@@ -149,12 +149,20 @@ def _ensure_notifier() -> None:
         return
 
     async def loop() -> None:
+        # The deadline is checked on a short tick and Town Square is updated on
+        # the notify interval. Driving both from the interval made a plan that
+        # runs "at zero" run up to two minutes late.
         interval = float(os.getenv("QUORUM_NOTIFY_INTERVAL_SECONDS", "120"))
+        tick = max(1.0, min(5.0, interval))
+        next_notice = time.time() + interval
         while True:
-            await asyncio.sleep(interval)
+            await asyncio.sleep(tick)
             now = time.time()
             for kind in _BOOK.tick(now):
                 await start_plan(kind)
+            if now < next_notice:
+                continue
+            next_notice = now + interval
             if _BOOK.count >= 3 and any(plan.status == "pending" for plan in _BOOK.plans.values()):
                 try:
                     await notify_mattermost(_BOOK.notice(now))

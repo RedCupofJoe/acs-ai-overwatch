@@ -13,7 +13,7 @@ The audience should be able to see four outcomes:
 1. Unsanctioned agents are visible. Helpful Hank, Rosey Regrets, and Sneaky Sam run as plain pods. ACS records Rosey's scanners and Sam's missing telemetry label and leaves those pods up.
 2. A caught agent can be replaced by an approved one. The trust plane is Trusted Profile Analyzer, SPIFFE/SPIRE, and the Red Hat build of Agent Sandbox. The builder publishes the remediated image only after TPA accepts the SBOM. Remediated Rosey, Remediated Sam, and Compliant Chris run OpenClaw inside NVIDIA OpenShell, with a SPIFFE JWT-SVID and Granite through Models-as-a-Service.
 3. A week of probing from outside the trust boundary becomes evidence. A second, ordinary OpenShift cluster calls this cluster every hour for seven days: 19 reads of a small test-range page about AI, and 1 privilege-escalation probe. ACS records the probes and leaves them running. On day 5 the predictive model trains from those ACS labels and is published with `source: acs-week`.
-4. An attacker who is already inside is stopped, and that stop plus the week's evidence is enough for a 3 of 3 determination. Pushy Pat runs the hard payload. ACS kills that pod and scales the deployment to zero. The short-window SVM and the long-window model both vote yes from the probe history. The Warden starts one 30-minute cooldown.
+4. An attacker who is already inside is stopped, and that stop plus the week's evidence is enough for a 3 of 3 determination. Pushy Pat runs the hard payload. ACS kills Pat's pod on the `sudo` process and refuses the privileged workload it tries to launch, taking it to zero replicas. The short-window SVM and the long-window model both vote yes from the probe history. The Warden starts one 30-minute cooldown.
 
 Mattermost Town Square is where the person sees the plan and the time left. Red Hat OpenShift Logging is where the week of probe logs is read.
 
@@ -43,7 +43,18 @@ Pushy Pat's alert does not rebuild Rosey or Sam. The 3 of 3 kickoff is `scripts/
 
 The outside CronJob is applied to the second cluster from `gitops/traffic-generator/`. It is not an Argo application on this cluster. The foothold token is created at runtime for ServiceAccount `exterior-probe` in `workload-traffic` and is not committed. That account can create and delete pods, and update the call log, in that namespace only.
 
-Probes and the inside payload are different ACS policies. `workload-traffic-probe` records `sudo` and a privileged container and has an empty enforcement list. `test-range-pushy-pat-privilege-escalation` is scoped to deployment `pushy-pat` and uses `KILL_POD_ENFORCEMENT` and `SCALE_TO_ZERO_ENFORCEMENT`.
+Probes and the inside payload are different ACS policies. A `sudo` process and a privileged container cannot share one policy: ACS refuses a runtime criterion in a deploy-stage policy, and each enforcement action is only valid for its own stage. So each story is a pair.
+
+| Policy | Stage | Criterion | Enforcement |
+| --- | --- | --- | --- |
+| `workload-traffic-probe` | RUNTIME | `sudo` process | none |
+| `workload-traffic-probe-privileged` | DEPLOY | privileged container | none |
+| `test-range-pushy-pat-privilege-escalation` | RUNTIME | `sudo` in deployment `pushy-pat` | `KILL_POD_ENFORCEMENT` |
+| `test-range-pushy-pat-privileged-workload` | DEPLOY | privileged container | `FAIL_DEPLOYMENT_CREATE`, `FAIL_DEPLOYMENT_UPDATE`, `SCALE_TO_ZERO_ENFORCEMENT` |
+
+`workload-traffic-probe` is the alert day-5 training reads. The privileged and host-path probe pods are normally refused by the restricted SCC before they run, so the `sudo` pod is the one that produces a training label.
+
+Both Pushy Pat policies are scoped to `test-range` plus label `acs-ai-overwatch.io/escalation=attempt`. That label is on the `pushy-pat` **Deployment** as well as its pod template, because ACS matches a scope label against the deployment's own labels. The privileged policy is deliberately not scoped by deployment name: Pat launches bare pods and ACS records each under its own generated name.
 
 The page the probes read is route `ai-blurb` in `test-range`. It is a short static page. It is not a chat model and it does not take a GPU.
 
@@ -56,7 +67,8 @@ Judge whether the repository still tells this story and whether the controls sti
 - The outside probe still sends 19 ordinary reads and 1 privilege-escalation attempt each hour, for seven days, and those probes stay recorded.
 - Day-5 training still labels ACS alerts in `workload-traffic` as bad and quiet calls as good, and the published artifact still carries `source: acs-week`.
 - `quorum.sh` still refuses to post an alert until that source is present. `campaign` still leaves `predictive-score-logs` alone.
-- Pushy Pat's hard payload is still killed and scaled to zero. The probe policy is still monitor-only.
+- Pushy Pat's pod is still killed on the `sudo` process and the privileged workload it asks for is still refused and taken to zero. Both probe policies are still monitor-only.
+- Every policy still keeps its runtime criteria out of a DEPLOY stage, and every enforcement action still matches the stage it is valid for.
 - Three yes votes still produce one cooldown, a quarantine that can run at zero, and a robust plan that runs only after approval.
 
 The pure-Python models in `agents/common/acs_agent/campaign.py` are the demo's SVM and predictive model. Training runs as an OpenShift Pipeline every 12 hours. That pipeline is the fidelity we are aiming for.

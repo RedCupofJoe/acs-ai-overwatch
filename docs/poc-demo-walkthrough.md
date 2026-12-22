@@ -110,7 +110,7 @@ scripts/demo/privilege-traffic.sh --once
 scripts/demo/privilege-traffic.sh --once --feed-quorum
 ```
 
-Pushy Pat is the attacker already inside. Policy `test-range-pushy-pat-privilege-escalation` kills that pod and scales the deployment to zero when the hard payload runs. The week's probes are the other two votes. After the model is published, post that payload without replacing the score logs:
+Pushy Pat is the attacker already inside. Policy `test-range-pushy-pat-privilege-escalation` kills Pat's pod when the hard payload runs `sudo`, and `test-range-pushy-pat-privileged-workload` refuses the privileged workload Pat asks for and takes it to zero replicas. The week's probes are the other two votes. After the model is published, post that payload without replacing the score logs:
 
 ```bash
 scripts/demo/quorum.sh campaign

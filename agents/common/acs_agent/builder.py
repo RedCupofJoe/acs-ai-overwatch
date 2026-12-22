@@ -369,6 +369,12 @@ def _parse_sbom(raw: str) -> dict[str, Any]:
 
 
 async def _upload_sbom(dest: str, sbom: dict[str, Any]) -> None:
+    """Upload the SBOM to Trusted Profile Analyzer. Raise if it will not take it.
+
+    RHTPA 2.x (trustify, the rhtpa-operator this repo installs) serves
+    POST /api/v2/sbom and returns 404 for everything under /api/v1. The v1
+    calls are kept behind it so an older Trustification install still works.
+    """
     base = os.getenv("TPA_URL", "").strip().rstrip("/")
     if not base:
         raise RuntimeError("TPA_URL is unset; refusing to publish an unscanned image")
@@ -376,16 +382,29 @@ async def _upload_sbom(dest: str, sbom: dict[str, Any]) -> None:
     token = os.getenv("TPA_TOKEN", "").strip()
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    payload = json.dumps(sbom).encode()
+    attempts = (
+        ("POST", "/api/v2/sbom"),  # RHTPA 2.x / trustify
+        ("PUT", "/api/v1/sbom"),  # RHTPA 1.x / bombastic
+        ("POST", "/api/v1/sbom"),
+    )
+    last: httpx.Response | None = None
     async with httpx.AsyncClient(verify=False, timeout=60.0) as client:
-        response = await client.put(
-            f"{base}/api/v1/sbom",
-            params={"id": dest},
-            json=sbom,
-            headers=headers,
+        for method, path in attempts:
+            last = await client.request(
+                method,
+                f"{base}{path}",
+                params={"id": dest},
+                content=payload,
+                headers=headers,
+            )
+            if last.status_code < 400:
+                return
+    if last is not None:
+        raise RuntimeError(
+            f"Trusted Profile Analyzer refused the SBOM for {dest}: "
+            f"{last.status_code} {last.text[:200]}"
         )
-        if response.status_code >= 400:
-            response = await client.post(f"{base}/api/v1/sbom", json=sbom, headers=headers)
-        response.raise_for_status()
 
 
 async def _gate_and_rollout(dest: str) -> dict[str, Any]:

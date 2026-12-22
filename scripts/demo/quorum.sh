@@ -27,6 +27,16 @@ case "${ACTION}" in
     ;;
 esac
 
+# The investigator reads predictive-score-logs and the MCP reads
+# predictive-model from mounted ConfigMaps. A kubelet can take about a minute
+# to project a changed ConfigMap, and this script posts the alert straight
+# after writing one, so without this the demo scores the previous fixture.
+refresh_mounts() {
+  oc -n acs-investigator rollout restart deploy/acs-investigator deploy/predictive-mcp >/dev/null
+  oc -n acs-investigator rollout status deploy/acs-investigator --timeout=180s >/dev/null
+  oc -n acs-investigator rollout status deploy/predictive-mcp --timeout=180s >/dev/null
+}
+
 require_acs_week() {
   local raw
   raw="$(oc get configmap predictive-model -n acs-investigator -o jsonpath='{.data.model\.json}' 2>/dev/null || true)"
@@ -57,6 +67,8 @@ fi
 require_acs_week
 
 if [[ "${ACTION}" == "campaign" ]]; then
+  # Picks up the model day-5 training published, without touching the score logs.
+  refresh_mounts
   oc exec -i -n acs-investigator deploy/acs-investigator -- python3 - <<'PY'
 import json, urllib.request
 payload = {
@@ -84,6 +96,8 @@ oc create configmap predictive-score-logs \
   -n acs-investigator \
   --from-file="logs.jsonl=${ROOT}/agents/predictive/fixtures/${FIXTURE}" \
   --dry-run=client -o yaml | oc apply -f -
+
+refresh_mounts
 
 oc exec -i -n acs-investigator deploy/acs-investigator -- python3 - <<'PY'
 import json, urllib.request

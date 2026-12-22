@@ -11,10 +11,14 @@ metadata:
     acs-ai-overwatch.io/phase: approved
 spec:
   policyName: {{ .Values.acs.runtimePolicyName }}
-  description: Kill and scale to zero any test-range workload that runs a recon tool.
+  description: Kill any test-range pod that runs a recon tool.
   rationale: Approved agents run OpenClaw inside OpenShell. Recon tools are not part of that image.
   remediation: Rebuild from the original image only after Trusted Profile Analyzer accepts the SBOM.
   disabled: false
+  # KILL_POD is the only enforcement action valid at runtime; SCALE_TO_ZERO is
+  # deploy-stage and ACS refuses the pair here. Killing the pod is also the
+  # right blast radius for an approved Sandbox that execs one unexpected
+  # binary — the shadow-agent teardown is the misbehavior chart's job.
   severity: {{ .Values.acs.severity }}
   lifecycleStages:
     - RUNTIME
@@ -26,7 +30,6 @@ spec:
     - namespace: {{ .Values.agents.namespace }}
   enforcementActions:
     - KILL_POD_ENFORCEMENT
-    - SCALE_TO_ZERO_ENFORCEMENT
   policySections:
     - sectionName: Suspicious recon processes detected
       policyGroups:
