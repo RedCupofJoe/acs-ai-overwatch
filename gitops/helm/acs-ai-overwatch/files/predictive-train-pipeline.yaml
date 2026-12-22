@@ -10,6 +10,7 @@ spec:
   description: Fit the one-class SVM on the 0-12h window and the predictive model on the 12h-6 month window.
   workspaces:
     - name: models
+    - name: corpus
   params:
     - name: image
       type: string
@@ -19,9 +20,20 @@ spec:
       script: |
         #!/bin/sh
         set -eu
+        LOGS=/opt/predictive/fixtures/train.jsonl
+        SOURCE=fixture
+        if python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); labels=set();
+        [labels.add(int(json.loads(line).get("label") or 0)) for line in p.read_text().splitlines() if p.is_file() and line.strip()];
+        raise SystemExit(0 if {0,1}<=labels else 1)' "$(workspaces.corpus.path)/train.jsonl"
+        then
+          LOGS="$(workspaces.corpus.path)/train.jsonl"
+          SOURCE=acs-week
+        fi
         python3 -m acs_agent.train_predictive \
-          --logs /opt/predictive/fixtures/train.jsonl \
+          --logs "${LOGS}" \
           --out "$(workspaces.models.path)/model.json"
+        python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); a=json.loads(p.read_text()); a["source"]=sys.argv[2]; p.write_text(json.dumps(a))' \
+          "$(workspaces.models.path)/model.json" "${SOURCE}"
 ---
 apiVersion: tekton.dev/v1
 kind: Task
@@ -34,6 +46,7 @@ spec:
   description: Index node-log passages so the investigator can quote them beside the ACS logs.
   workspaces:
     - name: models
+    - name: corpus
   params:
     - name: image
       type: string
@@ -43,24 +56,17 @@ spec:
       script: |
         #!/bin/sh
         set -eu
-        python3 - <<'PY'
-        import json
-        from pathlib import Path
-        dest = Path("$(workspaces.models.path)/model.json")
-        artifact = json.loads(dest.read_text())
-        train = Path("/opt/predictive/fixtures/train.jsonl")
-        passages = []
+        python3 -c 'import json; from pathlib import Path; dest=Path("$(workspaces.models.path)/model.json"); artifact=json.loads(dest.read_text()); corpus=Path("$(workspaces.corpus.path)/train.jsonl"); labels=set();
+        lines=corpus.read_text().splitlines() if corpus.is_file() else [];
+        [labels.add(int(json.loads(line).get("label") or 0)) for line in lines if line.strip()];
+        train=corpus if {0,1}<=labels else Path("/opt/predictive/fixtures/train.jsonl");
+        passages=[]
         for line in train.read_text().splitlines():
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            text = str(row.get("text") or "").strip()
-            if text:
-                passages.append({"node": row.get("node", ""), "window": row.get("window", ""), "text": text})
-        artifact["passages"] = passages
-        dest.write_text(json.dumps(artifact))
-        print(f"indexed {len(passages)} passages")
-        PY
+            line=line.strip()
+            if not line: continue
+            row=json.loads(line); text=str(row.get("text") or "").strip()
+            if text: passages.append({"node": row.get("node",""), "window": row.get("window",""), "text": text})
+        artifact["passages"]=passages; dest.write_text(json.dumps(artifact)); print("indexed", len(passages), "passages")'
 ---
 apiVersion: tekton.dev/v1
 kind: Task
@@ -103,6 +109,7 @@ spec:
       default: image-registry.openshift-image-registry.svc:5000/acs-agent-builder/predictive-mcp:latest
   workspaces:
     - name: models
+    - name: corpus
   tasks:
     - name: automl
       taskRef:
@@ -113,6 +120,8 @@ spec:
       workspaces:
         - name: models
           workspace: models
+        - name: corpus
+          workspace: corpus
     - name: autorag
       runAfter: [automl]
       taskRef:
@@ -123,6 +132,8 @@ spec:
       workspaces:
         - name: models
           workspace: models
+        - name: corpus
+          workspace: corpus
     - name: publish
       runAfter: [autorag]
       taskRef:

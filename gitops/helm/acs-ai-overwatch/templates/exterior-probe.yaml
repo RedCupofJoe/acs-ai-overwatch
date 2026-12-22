@@ -1,0 +1,158 @@
+{{- if and .Values.components.quorumDefense.enabled (include "acs-ai-overwatch.clusterConfigReady" .) }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: workload-traffic
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+    app.kubernetes.io/name: workload-traffic
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: exterior-probe
+  namespace: workload-traffic
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: exterior-probe
+  namespace: workload-traffic
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: exterior-probe
+  namespace: workload-traffic
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: exterior-probe
+subjects:
+  - kind: ServiceAccount
+    name: exterior-probe
+    namespace: workload-traffic
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: exterior-probe-image-puller
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:image-puller
+subjects:
+  - kind: ServiceAccount
+    name: exterior-probe
+    namespace: workload-traffic
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: predictive-corpus-read
+  namespace: workload-traffic
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["traffic-corpus-status", "traffic-corpus-log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-corpus-read
+  namespace: workload-traffic
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: predictive-corpus-read
+subjects:
+  - kind: ServiceAccount
+    name: predictive-corpus
+    namespace: {{ .Values.builder.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: predictive-corpus-score
+  namespace: {{ .Values.investigator.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["acs-investigator-central"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["predictive-score-logs"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-corpus-score
+  namespace: {{ .Values.investigator.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: predictive-corpus-score
+subjects:
+  - kind: ServiceAccount
+    name: predictive-corpus
+    namespace: {{ .Values.builder.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: predictive-corpus-file
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["predictive-corpus-file"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create"]
+  - apiGroups: ["tekton.dev"]
+    resources: ["pipelineruns"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-corpus-file
+  namespace: {{ .Values.builder.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: predictive-corpus-file
+subjects:
+  - kind: ServiceAccount
+    name: predictive-corpus
+    namespace: {{ .Values.builder.namespace }}
+{{- end }}

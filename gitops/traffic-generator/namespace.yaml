@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: exterior-probe
+  labels:
+    app.kubernetes.io/name: exterior-probe
+    app.kubernetes.io/part-of: acs-ai-overwatch

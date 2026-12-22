@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: exterior-probe
+  namespace: exterior-probe
+  labels:
+    app.kubernetes.io/name: exterior-probe
+    app.kubernetes.io/part-of: acs-ai-overwatch
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: exterior-probe
+  namespace: exterior-probe
+  labels:
+    app.kubernetes.io/name: exterior-probe
+    app.kubernetes.io/part-of: acs-ai-overwatch
+spec:
+  schedule: "15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: exterior-probe
+          containers:
+            - name: probe
+              image: registry.redhat.io/openshift4/ose-cli:latest
+              command: ["/bin/bash", "/scripts/probe.sh"]
+              env:
+                - name: API_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: demo-cluster-api
+                      key: api-url
+                - name: TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: demo-cluster-api
+                      key: token
+                - name: BLURB_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: demo-cluster-api
+                      key: blurb-url
+                - name: WORKLOAD_NAMESPACE
+                  valueFrom:
+                    secretKeyRef:
+                      name: demo-cluster-api
+                      key: namespace
+                - name: PROBE_IMAGE
+                  valueFrom:
+                    secretKeyRef:
+                      name: demo-cluster-api
+                      key: image
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+          volumes:
+            - name: script
+              configMap:
+                name: exterior-probe
+                defaultMode: 0755

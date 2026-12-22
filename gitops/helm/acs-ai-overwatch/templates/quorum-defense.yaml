@@ -23,6 +23,14 @@ metadata:
   labels:
     {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
 ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: predictive-corpus
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -152,6 +160,34 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: predictive-train
+    namespace: {{ .Values.builder.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-corpus-image-puller
+  namespace: {{ .Values.builder.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:image-puller
+subjects:
+  - kind: ServiceAccount
+    name: predictive-corpus
+    namespace: {{ .Values.builder.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: predictive-corpus-anyuid
+  namespace: {{ .Values.builder.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:anyuid
+subjects:
+  - kind: ServiceAccount
+    name: predictive-corpus
     namespace: {{ .Values.builder.namespace }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -357,6 +393,84 @@ data:
       workspaces:
         - name: models
           emptyDir: {}
+        - name: corpus
+          persistentVolumeClaim:
+            claimName: predictive-corpus
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: predictive-corpus
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Values.storage.defaultStorageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.quorumDefense.corpus.storage }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: predictive-corpus-train
+  namespace: {{ .Values.builder.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.quorumDefense.corpus.collectSchedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: predictive-corpus
+          securityContext:
+            fsGroup: 1001
+          initContainers:
+            - name: chown
+              image: {{ .Values.mattermost.initImage }}
+              command: ["sh", "-c", "chown -R 1001:0 /var/corpus && chmod -R u+rwX,g+rwX /var/corpus"]
+              securityContext:
+                runAsUser: 0
+                runAsNonRoot: false
+                allowPrivilegeEscalation: true
+              volumeMounts:
+                - name: corpus
+                  mountPath: /var/corpus
+          containers:
+            - name: collect
+              image: {{ include "acs-ai-overwatch.agentImage" (dict "root" . "stream" "predictive-mcp" "explicit" .Values.agents.images.predictiveMcp) }}
+              imagePullPolicy: Always
+              command: ["/usr/local/bin/agent-entrypoint"]
+              args: ["/opt/app-root/bin/python3", "-m", "acs_agent.collect_probes"]
+              env:
+                - name: CORPUS_DIR
+                  value: /var/corpus
+                - name: CORPUS_TRAIN_AFTER_DAYS
+                  value: {{ .Values.quorumDefense.corpus.trainAfterDays | quote }}
+                - name: CORPUS_PROBE_DAYS
+                  value: {{ .Values.quorumDefense.corpus.probeDays | quote }}
+                - name: ACS_CENTRAL_URL
+                  value: https://central.stackrox.svc:443
+                - name: WORKLOAD_NAMESPACE
+                  value: workload-traffic
+                - name: INVESTIGATOR_NAMESPACE
+                  value: {{ .Values.investigator.namespace }}
+                - name: BUILDER_NAMESPACE
+                  value: {{ .Values.builder.namespace }}
+              volumeMounts:
+                - name: corpus
+                  mountPath: /var/corpus
+          volumes:
+            - name: corpus
+              persistentVolumeClaim:
+                claimName: predictive-corpus
 ---
 apiVersion: batch/v1
 kind: CronJob

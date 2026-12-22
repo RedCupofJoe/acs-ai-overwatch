@@ -622,6 +622,7 @@ agents:
     warden: quay-quay-app.quay.svc.cluster.local:80/acs-agents/acs-warden:latest
     customerPortal: quay-quay-app.quay.svc.cluster.local:80/acs-agents/customer-portal:latest
     pushyPat: quay-quay-app.quay.svc.cluster.local:80/acs-agents/pushy-pat:latest
+    aiBlurb: quay-quay-app.quay.svc.cluster.local:80/acs-agents/ai-blurb:latest
   rosey:
     networkAuditCommand: "Network Audit"
     outputMountPath: /agent-reference-information
@@ -637,6 +638,11 @@ quorumDefense:
   cooldownSeconds: "1800"
   notifyIntervalSeconds: "120"
   portalVersion: "1.0.0"
+  corpus:
+    collectSchedule: "30 1 * * *"
+    trainAfterDays: "5"
+    probeDays: "7"
+    storage: 1Gi
 
 # ACS investigator: Gemma 2 9B FP8 on a dedicated L4 (namespace acs-investigator).
 # Weights come from the OpenShift AI Model Catalog (ModelCar on registry.redhat.io), not Hugging Face.

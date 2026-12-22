@@ -98,3 +98,18 @@ bootstrap:
   job:
     image: registry.redhat.io/openshift4/ose-cli:latest
     backoffLimit: 6
+
+# Red Hat OpenShift Logging. Loki needs object storage before it becomes Ready.
+logging:
+  enabled: true
+  namespace: openshift-logging
+  operatorGroupName: openshift-logging
+  storageClassName: gp3-csi
+  subscription:
+    channel: stable
+    source: redhat-operators
+    sourceNamespace: openshift-marketplace
+    installPlanApproval: Automatic
+  namespaces:
+    - test-range
+    - workload-traffic

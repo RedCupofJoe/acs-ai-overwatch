@@ -14,6 +14,7 @@
   (dict "name" "acs-warden" "dockerfile" "agents/warden/Dockerfile")
   (dict "name" "customer-portal" "dockerfile" "agents/customer-portal/Dockerfile")
   (dict "name" "pushy-pat" "dockerfile" "agents/pushy-pat/Dockerfile")
+  (dict "name" "ai-blurb" "dockerfile" "agents/ai-blurb/Dockerfile")
 }}
 ---
 apiVersion: image.openshift.io/v1

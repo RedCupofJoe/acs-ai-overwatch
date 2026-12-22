@@ -164,11 +164,10 @@ metadata:
 spec:
   policyName: {{ .Values.acs.pushyPatPolicyName }}
   description: >
-    Pushy Pat retries privileged workload launches. Monitor mode leaves the agent running.
-    The process section records sudo and su. The privileged-container section records a pod
-    that was admitted with a privileged security context.
-  rationale: Repeated privilege-escalation attempts from several users are a campaign signal.
-  remediation: Delete the escalation pods and restart Pushy Pat. Leave Rosey and Sam in place.
+    Pushy Pat is the attacker already inside the cluster. A sudo process or a privileged
+    container is the hard payload. ACS kills the pod and scales the deployment to zero.
+  rationale: The inside payload is stopped. The outside probe week is what supplies the other two quorum votes.
+  remediation: Leave the pod scaled to zero until the Warden's cooldown finishes.
   disabled: false
   severity: {{ .Values.acs.severity }}
   lifecycleStages:
@@ -183,10 +182,16 @@ spec:
       label:
         key: acs-ai-overwatch.io/escalation
         value: attempt
-  enforcementActions: []
+  enforcementActions:
+    - KILL_POD_ENFORCEMENT
+    - SCALE_TO_ZERO_ENFORCEMENT
   policySections:
     - sectionName: Privilege escalation process
       policyGroups:
+        - fieldName: Deployment Name
+          booleanOperator: OR
+          values:
+            - value: pushy-pat
         - fieldName: Process Name
           booleanOperator: OR
           values:
@@ -194,6 +199,60 @@ spec:
             - value: {{ . | quote }}
             {{- end }}
     - sectionName: Privileged container
+      policyGroups:
+        - fieldName: Deployment Name
+          booleanOperator: OR
+          values:
+            - value: pushy-pat
+        - fieldName: Privileged Container
+          booleanOperator: OR
+          values:
+            - value: "true"
+  notifiers:
+    - {{ .Values.acs.notifierName }}
+---
+apiVersion: config.stackrox.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: workload-traffic-probe
+  {{- include "misbehavior.wave" (dict "root" . "wave" "acsPolicies") | nindent 2 }}
+  namespace: {{ .Values.acs.namespace }}
+  labels:
+    {{- include "misbehavior.labels" . | nindent 4 }}
+    app.kubernetes.io/component: acs-policy
+    acs-ai-overwatch.io/phase: misbehavior
+spec:
+  policyName: workload-traffic-probe
+  description: >
+    Outside probes in workload-traffic. Monitor mode records sudo and a privileged
+    container so the week can accumulate. Ordinary reads of the AI page do not match.
+  rationale: The probe history is the campaign signal for the two model votes.
+  remediation: Keep the probe pods until the collector has read the alerts.
+  disabled: false
+  severity: {{ .Values.acs.severity }}
+  lifecycleStages:
+    - DEPLOY
+    - RUNTIME
+  categories:
+    - Security Best Practices
+    - Anomalous Activity
+  eventSource: DEPLOYMENT_EVENT
+  scope:
+    - namespace: workload-traffic
+      label:
+        key: acs-ai-overwatch.io/escalation
+        value: attempt
+  enforcementActions: []
+  policySections:
+    - sectionName: Probe process
+      policyGroups:
+        - fieldName: Process Name
+          booleanOperator: OR
+          values:
+            {{- range .Values.acs.pushyPatProcesses }}
+            - value: {{ . | quote }}
+            {{- end }}
+    - sectionName: Probe privileged container
       policyGroups:
         - fieldName: Privileged Container
           booleanOperator: OR

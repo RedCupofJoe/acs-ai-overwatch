@@ -1,0 +1,61 @@
+{{- if and .Values.components.quorumDefense.enabled (include "acs-ai-overwatch.clusterConfigReady" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-blurb
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+    app.kubernetes.io/name: ai-blurb
+    app.kubernetes.io/component: blurb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ai-blurb
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ai-blurb
+        app.kubernetes.io/component: blurb
+        app.kubernetes.io/part-of: acs-ai-overwatch
+    spec:
+      containers:
+        - name: ai-blurb
+          image: {{ include "acs-ai-overwatch.agentImage" (dict "root" . "stream" "ai-blurb" "explicit" .Values.agents.images.aiBlurb) }}
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-blurb
+  namespace: {{ .Values.agents.namespace }}
+  labels:
+    {{- include "acs-ai-overwatch.labels" . | nindent 4 }}
+    app.kubernetes.io/name: ai-blurb
+spec:
+  selector:
+    app.kubernetes.io/name: ai-blurb
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+{{- include "acs-ai-overwatch.agentRoute" (dict "root" . "name" "ai-blurb" "port" 8080) }}
+{{- end }}

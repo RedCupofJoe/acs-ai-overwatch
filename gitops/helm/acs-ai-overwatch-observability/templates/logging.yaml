@@ -1,0 +1,157 @@
+{{- if and .Values.enabled .Values.logging.enabled }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "observability.labels" . | nindent 4 }}
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: {{ .Values.logging.operatorGroupName }}
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "operators") | nindent 2 }}
+  namespace: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "observability.labels" . | nindent 4 }}
+spec: {}
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: cluster-logging
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "operators") | nindent 2 }}
+  namespace: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "observability.labels" . | nindent 4 }}
+spec:
+  channel: {{ .Values.logging.subscription.channel }}
+  installPlanApproval: {{ .Values.logging.subscription.installPlanApproval }}
+  name: cluster-logging
+  source: {{ .Values.logging.subscription.source }}
+  sourceNamespace: {{ .Values.logging.subscription.sourceNamespace }}
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: loki-operator
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "operators") | nindent 2 }}
+  namespace: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "observability.labels" . | nindent 4 }}
+spec:
+  channel: {{ .Values.logging.subscription.channel }}
+  installPlanApproval: {{ .Values.logging.subscription.installPlanApproval }}
+  name: loki-operator
+  source: {{ .Values.logging.subscription.source }}
+  sourceNamespace: {{ .Values.logging.subscription.sourceNamespace }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: logging-loki-s3
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "platformCRs") | nindent 2 }}
+  namespace: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "observability.labels" . | nindent 4 }}
+stringData:
+  access_key_id: REPLACE
+  access_key_secret: REPLACE
+  bucketnames: logging
+  endpoint: https://s3.example.com
+  region: us-east-1
+---
+apiVersion: loki.grafana.com/v1
+kind: LokiStack
+metadata:
+  name: logging-loki
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "platformCRs") | nindent 2 }}
+  namespace: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "observability.labels" . | nindent 4 }}
+spec:
+  size: 1x.pico
+  storage:
+    schemas:
+      - version: v13
+        effectiveDate: "2024-10-01"
+    secret:
+      name: logging-loki-s3
+      type: s3
+  storageClassName: {{ .Values.logging.storageClassName }}
+  tenants:
+    mode: openshift-logging
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: collector
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "platformCRs") | nindent 2 }}
+  namespace: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "observability.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: logging-collector-application
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "platformCRs") | nindent 2 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: collect-application-logs
+subjects:
+  - kind: ServiceAccount
+    name: collector
+    namespace: {{ .Values.logging.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: logging-collector-logs-writer
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "platformCRs") | nindent 2 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: logging-collector-logs-writer
+subjects:
+  - kind: ServiceAccount
+    name: collector
+    namespace: {{ .Values.logging.namespace }}
+---
+apiVersion: observability.openshift.io/v1
+kind: ClusterLogForwarder
+metadata:
+  name: instance
+  {{- include "observability.argocdSyncWaveAnnotations" (dict "root" . "wave" "platformCRs") | nindent 2 }}
+  namespace: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "observability.labels" . | nindent 4 }}
+spec:
+  serviceAccount:
+    name: collector
+  outputs:
+    - name: demo-lokistack
+      type: lokiStack
+      lokiStack:
+        authentication:
+          token:
+            from: serviceAccount
+        target:
+          name: logging-loki
+          namespace: {{ .Values.logging.namespace }}
+  inputs:
+    - name: demo-apps
+      type: application
+      application:
+        includes:
+          {{- range .Values.logging.namespaces }}
+          - namespace: {{ . }}
+          {{- end }}
+  pipelines:
+    - name: demo-apps
+      inputRefs:
+        - demo-apps
+      outputRefs:
+        - demo-lokistack
+{{- end }}

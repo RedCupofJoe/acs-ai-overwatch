@@ -69,7 +69,15 @@ Sam answers. His Deployment is the row that omits the telemetry label. In RHACS,
 
 ## Quorum and the Warden
 
-After Rosey’s alert is on screen, the investigator pulls that alert from ACS and asks the predictive MCP for two more votes. The short-window model is a one-class SVM. The long-window model is the predictive campaign score. Each votes yes at 70 percent of the peers, leaving out the alerting node. An OpenShift Pipeline named `predictive-train` refits both every 12 hours. `scripts/demo/quorum.sh` loads a fixture and posts one alert so you do not have to wait for that schedule.
+After Rosey’s alert is on screen, the investigator pulls that alert from ACS and asks the predictive MCP for two more votes. The short-window model is a one-class SVM. The long-window model is the predictive campaign score. Each votes yes at 70 percent of the peers, leaving out the alerting node. An OpenShift Pipeline named `predictive-train` refits both every 12 hours. Until day-5 training publishes `source: acs-week`, `scripts/demo/quorum.sh` will not post an alert.
+
+The outside cluster is not part of this trust plane. Start its CronJob with both kubeconfigs. Nineteen calls each hour read the test-range page at route `ai-blurb`. One call is a privilege-escalation probe in `workload-traffic`. ACS records those probes and leaves them running. Red Hat OpenShift Logging, in namespace `openshift-logging`, collects application logs from `test-range` and `workload-traffic`. Replace Secret `logging-loki-s3` with real object storage before the Loki stack becomes Ready. `oc logs` and the logging view are where you read that week.
+
+```bash
+scripts/demo/start-exterior-probe.sh --demo demo.kubeconfig --outside outside.kubeconfig
+```
+
+On day 5, CronJob `predictive-corpus-train` builds the training file from those ACS alerts and starts `predictive-train`. Later days through the end of the week refit the same way. After that model is published, the score window already holds the week's probes. The next step is the inside payload, below. These three commands are the separate 1-vote and 2-vote paths. Each one replaces that score window with a fixture, so run them only when you want those paths instead of the week's probes.
 
 ```bash
 scripts/demo/quorum.sh isolated
@@ -102,7 +110,13 @@ scripts/demo/privilege-traffic.sh --once
 scripts/demo/privilege-traffic.sh --once --feed-quorum
 ```
 
-Policy `test-range-pushy-pat-privilege-escalation` records the sudo process and a privileged container. An alert for Pushy Pat does not rebuild Rosey or Sam. The Warden deletes the escalation pods and restarts Pushy Pat.
+Pushy Pat is the attacker already inside. Policy `test-range-pushy-pat-privilege-escalation` kills that pod and scales the deployment to zero when the hard payload runs. The week's probes are the other two votes. After the model is published, post that payload without replacing the score logs:
+
+```bash
+scripts/demo/quorum.sh campaign
+```
+
+That is the 3 of 3 path: ACS stopped the payload, and both models vote yes from the probe history. The Warden starts the 30-minute cooldown. Quarantine runs at zero unless you cancel it. The robust plan runs only if you approve it. An alert for Pushy Pat does not rebuild Rosey or Sam.
 
 ## Trust plane, then terminate and rebuild
 
