@@ -56,6 +56,29 @@ Wait until `oc get application -n openshift-gitops` shows the `acs-ai-overwatch*
 
 `values-poc.yaml` turns on RHACS Central, the investigator, MaaS, the builder, Quay, Pipelines, and the console. It turns the three shadow agents off. Those come from the misbehavior chart.
 
+**Path C — before Pushy Pat.** Run this after Path A or Path B has synced and quorum defense is on. It ends when the published model has `source: acs-week`. Pushy Pat is the next story, in the [walkthrough](poc-demo-walkthrough.md).
+
+1. Confirm the investigator, the Warden, Pushy Pat, and CronJob `predictive-corpus-train` exist. The misbehavior chart is applied, so probes stay in monitor mode and the Pushy Pat policy is the one that will kill the payload later.
+2. From the repository root, rebuild the three images the week needs. The `pushy-pat` route has to answer before any later payload.
+
+   ```bash
+   oc start-build ai-blurb --from-dir=. --follow -n acs-agent-builder
+   oc start-build predictive-mcp --from-dir=. --follow -n acs-agent-builder
+   oc start-build pushy-pat --from-dir=. --follow -n acs-agent-builder
+   ```
+
+3. Replace Secret `logging-loki-s3` in `openshift-logging` with real object storage so the logging view can show the week. `oc logs` still works before that secret is real.
+4. Start the outside probe. The second cluster is an ordinary OpenShift cluster. The script creates the foothold token in `workload-traffic`, deploys route `ai-blurb`, and starts the hourly CronJob there.
+
+   ```bash
+   scripts/demo/start-exterior-probe.sh --demo demo.kubeconfig --outside outside.kubeconfig
+   ```
+
+5. Leave that CronJob running. Each hour is 19 reads of the AI page and 1 privilege-escalation probe. ACS records the probes and leaves them running.
+6. On day 5, `predictive-corpus-train` labels those calls from ACS alerts and starts `predictive-train`. Path C is finished when ConfigMap `predictive-model` in `acs-investigator` has `source: acs-week`.
+
+After that, `scripts/demo/privilege-traffic.sh` sends the live payload and `scripts/demo/quorum.sh campaign` posts it for the 3 of 3 vote. `campaign` leaves the week's score window in place.
+
 ## Agent images
 
 BuildConfigs in `acs-agent-builder` use a `ConfigChange` trigger. OpenShift starts a build when the BuildConfig is created. That trigger does not fire again when the BuildConfig is only updated, and it does not fire for BuildConfigs that already exist from an older chart revision.
@@ -80,6 +103,10 @@ oc start-build remediated-sam --from-dir=. --follow -n acs-agent-builder
 oc start-build helpful-hank --from-dir=. --follow -n acs-agent-builder
 oc start-build rosey-regrets --from-dir=. --follow -n acs-agent-builder
 oc start-build sneaky-sam --from-dir=. --follow -n acs-agent-builder
+# Path C:
+oc start-build ai-blurb --from-dir=. --follow -n acs-agent-builder
+oc start-build predictive-mcp --from-dir=. --follow -n acs-agent-builder
+oc start-build pushy-pat --from-dir=. --follow -n acs-agent-builder
 ```
 
 | BuildConfig | Dockerfile |
@@ -93,6 +120,9 @@ oc start-build sneaky-sam --from-dir=. --follow -n acs-agent-builder
 | `remediated-sam` | `agents/remediated-sam/Dockerfile` |
 | `compliant-chris` | `agents/compliant-chris/Dockerfile` |
 | `overwatch-console` | `agents/overwatch-console/Dockerfile` |
+| `ai-blurb` | `agents/ai-blurb/Dockerfile` |
+| `predictive-mcp` | `agents/predictive-mcp/Dockerfile` |
+| `pushy-pat` | `agents/pushy-pat/Dockerfile` |
 
 Each BuildConfig clones `pipelines.gitUrl` at `pipelines.gitRevision` (the chart default is the Git remote and `main`) and pushes `<name>:latest` to the ImageStream. Workloads pull:
 
