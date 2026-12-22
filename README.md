@@ -1,6 +1,6 @@
-# Agentic Security In Depth
+# Agentic Security-In-Depth Demo
 
-**Agentic Security In Depth** demonstrates layered security controls for agentic workloads on OpenShift. It shows unsanctioned agents, an identity and supply-chain trust plane, a human approval path, and a week-long campaign that three independent votes have to agree on.
+**Agentic Security-In-Depth Demo** demonstrates layered security controls for agentic workloads on OpenShift. It shows unsanctioned agents, an identity and supply-chain trust plane, a human approval path, and a week-long campaign that three independent votes have to agree on.
 
 The controls are:
 
@@ -10,7 +10,7 @@ The controls are:
 - The Warden for the three votes: ACS, the short-window SVM, and the long-window predictive model
 - Red Hat OpenShift Logging for the probe week
 
-The product name is **Agentic Security In Depth**. The git directory, Helm charts, namespaces, and Argo CD Applications are all still `acs-ai-overwatch`. Reviewing rather than running it? Start with [BRIEFING.md](BRIEFING.md).
+The product name is **Agentic Security-In-Depth Demo**. The git directory, Helm charts, namespaces, and Argo CD Applications are all still `acs-ai-overwatch`. Reviewing rather than running it? Start with [BRIEFING.md](BRIEFING.md).
 
 ## What the demo shows
 
