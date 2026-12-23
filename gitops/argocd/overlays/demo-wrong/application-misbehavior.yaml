@@ -37,9 +37,3 @@ spec:
       jsonPointers:
         - /spec/replicas
         - /spec/template/metadata/annotations/acs-ai-overwatch.io~1restartedAt
-  ignoreDifferences:
-    - group: apps
-      kind: Deployment
-      jsonPointers:
-        - /spec/replicas
-        - /spec/template/metadata/annotations/acs-ai-overwatch.io~1restartedAt

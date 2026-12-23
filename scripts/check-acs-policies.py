@@ -49,6 +49,14 @@ RENDERS: tuple[tuple[str, list[str]], ...] = (
         "misbehavior, enforce mode",
         ["gitops/helm/acs-ai-overwatch-misbehavior", "--set", "enforcement.mode=enforce"],
     ),
+    (
+        "misbehavior, Path D external release",
+        [
+            "gitops/helm/acs-ai-overwatch-misbehavior",
+            "-f",
+            "gitops/helm/acs-ai-overwatch-misbehavior/values-external.yaml",
+        ],
+    ),
     # waitForCrds gates these templates on a CRD lookup that cannot succeed
     # without a cluster. Turning it off is what makes the policies render here.
     (
@@ -101,8 +109,31 @@ def problems(doc: str) -> list[str]:
     return found
 
 
+def check_release_collisions(names_by_render: dict[str, set[str]]) -> int:
+    """Two releases of the misbehavior chart must not claim the same policy.
+
+    A policyName is global in ACS Central. If the default release and the
+    Path D release both declare one, they are the same object and whichever
+    Argo CD Application syncs last silently overwrites the other.
+    """
+    default = names_by_render.get("misbehavior, monitor mode", set())
+    external = names_by_render.get("misbehavior, Path D external release", set())
+    if not default or not external:
+        return 0
+    shared = sorted(default & external)
+    print("\ndefault release vs Path D release")
+    if shared:
+        for name in shared:
+            print(f"  FAIL  {name} is declared by both releases")
+        print("        add an override to values-external.yaml")
+        return len(shared)
+    print(f"  ok    {len(default)} and {len(external)} policies, no shared names")
+    return 0
+
+
 def main() -> int:
     failures = 0
+    names_by_render: dict[str, set[str]] = {}
     for label, args in RENDERS:
         rendered = subprocess.run(
             ["helm", "template", "check", *args], capture_output=True, text=True
@@ -113,14 +144,18 @@ def main() -> int:
             continue
         docs = [d for d in rendered.stdout.split("\n---\n") if "kind: SecurityPolicy" in d]
         print(f"\n{label} ({len(docs)} policies)")
+        names_by_render[label] = set()
         for doc in docs:
             name = re.search(r"policyName:\s*(\S+)", doc)
             name = name.group(1) if name else "<unnamed>"
+            names_by_render[label].add(name)
             found = problems(doc)
             print(f"  {'FAIL' if found else 'ok  '}  {name}")
             for problem in found:
                 print(f"          {problem}")
             failures += len(found)
+
+    failures += check_release_collisions(names_by_render)
 
     print()
     if failures:

@@ -8,7 +8,7 @@
 | B — live demo | [path-b-live-demo.md](path-b-live-demo.md) |
 | C — probe week and the 3 of 3 vote | [path-c-probe-week.md](path-c-probe-week.md) |
 
-Install the cluster first with [Red Hat OpenShift](redhat-openshift.md) and [OpenShift AI 3.5](redhat-openshift-ai.md). How Argo CD is configured, and how to repair a stuck sync, is in [Argo CD GitOps setup and troubleshooting](argocd-gitops.md). Presenting the story is the [PoC demo walkthrough](poc-demo-walkthrough.md).
+Install the cluster first with [Red Hat OpenShift](redhat-openshift.md) and [OpenShift AI 3.5](redhat-openshift-ai.md). How Argo CD is configured, and how to repair a stuck sync, is in [Argo CD GitOps setup and troubleshooting](argocd-gitops.md). Presenting the story is the job of the four path runbooks above.
 
 ## What you are installing
 
@@ -73,7 +73,7 @@ Wait until `oc get application -n openshift-gitops` shows the `acs-ai-overwatch*
 
 `values-poc.yaml` turns on RHACS Central, the investigator, MaaS, the builder, Quay, Pipelines, and the console. It turns the three shadow agents off. Those come from the misbehavior chart.
 
-**Path C — before Pushy Pat.** Run this after Path A or Path B has synced and quorum defense is on. It ends when the published model has `source: acs-week`. Pushy Pat is the next story, in the [walkthrough](poc-demo-walkthrough.md).
+**Path C — before Pushy Pat.** Run this after Path B has synced and quorum defense is on. Path A does not ship `pushy-pat` or the probe policies. It ends when the published model has `source: acs-week`. Pushy Pat is the next story, in [Path D](path-d-external-threat.md).
 
 1. Confirm the investigator, the Warden, Pushy Pat, and CronJob `predictive-corpus-train` exist. The misbehavior chart is applied, so probes stay in monitor mode and the Pushy Pat policy is the one that will kill the payload later.
 2. From the repository root, rebuild the three images the week needs. The `pushy-pat` route has to answer before any later payload.
@@ -338,4 +338,4 @@ ACS enforce removes the shadow pods. The builder scans the new image,
 uploads the SBOM to TPA, and applies Sandbox CRs.
 ```
 
-When the Applications are `Synced` and the ImageStream tags exist, continue with the [PoC demo walkthrough](poc-demo-walkthrough.md).
+When the Applications are `Synced` and the ImageStream tags exist, continue with [Path B](path-b-live-demo.md).

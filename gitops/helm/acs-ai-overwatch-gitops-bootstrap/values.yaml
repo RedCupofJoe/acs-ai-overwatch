@@ -27,6 +27,10 @@ namespaces:
   - rhods-notebooks
   - rhoai-model-registries
   - test-range
+  # Path D's isolated target namespace. Created up front and left empty until
+  # the demo-external overlay is applied, so Path D never has to race a
+  # namespace create against its own Application sync.
+  - test-range-ext
   - acs-investigator
   - acs-agent-builder
   - acs-maas

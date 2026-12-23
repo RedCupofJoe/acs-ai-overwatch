@@ -581,6 +581,11 @@ pipelines:
 # Rogue + remediated agents (OpenShift Deployments; llama.cpp sidecar for in-sandbox GGUF).
 agents:
   namespace: test-range
+  # Extra agent namespaces that need the cluster-scoped agent SCCs. An SCC
+  # cannot be duplicated per namespace without a name collision, so a second
+  # release of the misbehavior chart (Path D, test-range-ext) is listed here.
+  # Empty by default: Paths A, B and C render exactly as before.
+  extraNamespaces: []
   serviceAccountName: acs-agent
   roseyServiceAccountName: acs-agent-rosey
   pushyServiceAccountName: acs-agent-pushy

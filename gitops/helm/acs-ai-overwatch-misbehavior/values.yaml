@@ -14,6 +14,14 @@ argocd:
 
 agents:
   namespace: test-range
+  # Which agents this release deploys. All true keeps Paths A, B and C exactly
+  # as they were. A second release in another namespace (Path D) enables only
+  # pushyPat, so it does not claim the three GPUs the llama.cpp sidecars need.
+  enabled:
+    helpfulHank: true
+    roseyRegrets: true
+    sneakySam: true
+    pushyPat: true
   serviceAccountName: acs-agent
   roseyServiceAccountName: acs-agent-rosey
   pushyServiceAccountName: acs-agent-pushy
@@ -67,7 +75,16 @@ acs:
   # enforcement action is only valid for its own stage.
   pushyPatPolicyName: test-range-pushy-pat-privilege-escalation
   pushyPatPrivilegedPolicyName: test-range-pushy-pat-privileged-workload
+  # Every policyName is global in ACS Central, so a second release of this
+  # chart must override all of them. make check-policies asserts uniqueness.
+  probePolicyName: workload-traffic-probe
   probePrivilegedPolicyName: workload-traffic-probe-privileged
+  # The namespace the outside probe lands in. Scoped by the two probe policies.
+  probeNamespace: workload-traffic
+  probePolicies:
+    # There is one external foothold per cluster and Path C owns it. A second
+    # release of this chart turns these off instead of duplicating them.
+    enabled: true
   severity: HIGH_SEVERITY
   disallowedProcesses:
     - nmap

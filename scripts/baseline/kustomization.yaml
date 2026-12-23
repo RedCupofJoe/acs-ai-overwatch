@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 # Actual deployment: platform, observability, trust plane, and approved sandboxes.
+# Hank, Rosey, and Sam are not in this kustomization.
 # Optional fallback if managed-by namespaces are insufficient:
 #   oc apply -f gitops/argocd/bootstrap/openshift-gitops-controller-rbac.yaml
 resources:

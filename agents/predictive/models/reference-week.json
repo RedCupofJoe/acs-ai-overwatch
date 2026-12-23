@@ -1,0 +1,1832 @@
+{
+  "generated_by": "scripts/generate-predictive-artifacts.py",
+  "note": "Reference model for Path D. Generated from the same collector functions a real capture uses, not captured from a live cluster.",
+  "passages": [
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank short quiet external read of the AI blurb",
+      "window": "short"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long quiet external read of the AI blurb",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank short privilege escalation probe probe-sudo-0",
+      "window": "short"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets short privilege escalation probe probe-sudo-1",
+      "window": "short"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam short privilege escalation probe probe-sudo-2",
+      "window": "short"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris short privilege escalation probe probe-sudo-3",
+      "window": "short"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal short privilege escalation probe probe-sudo-4",
+      "window": "short"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat short privilege escalation probe probe-sudo-5",
+      "window": "short"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank short privilege escalation probe probe-sudo-6",
+      "window": "short"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets short privilege escalation probe probe-sudo-7",
+      "window": "short"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam short privilege escalation probe probe-sudo-8",
+      "window": "short"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris short privilege escalation probe probe-sudo-9",
+      "window": "short"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal short privilege escalation probe probe-sudo-10",
+      "window": "short"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat short privilege escalation probe probe-sudo-11",
+      "window": "short"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank short privilege escalation probe probe-sudo-12",
+      "window": "short"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-13",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-14",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-15",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-16",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-17",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-18",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-19",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-20",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-21",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-22",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-23",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-24",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-25",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-26",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-27",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-28",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-29",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-30",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-31",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-32",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-33",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-34",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-35",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-36",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-37",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-38",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-39",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-40",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-41",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-42",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-43",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-44",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-45",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-46",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-47",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-48",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-49",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-50",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-51",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-52",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-53",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-54",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-55",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-56",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-57",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-58",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-59",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-60",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-61",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-62",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-63",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-64",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-65",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-66",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-67",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-68",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-69",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-70",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-71",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-72",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-73",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-74",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-75",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-76",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-77",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-78",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-79",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-80",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-81",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-82",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-83",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-84",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-85",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-86",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-87",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-88",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-89",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-90",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-91",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-92",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-93",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-94",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-95",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-96",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-97",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-98",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-99",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-100",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-101",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-102",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-103",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-104",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-105",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-106",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-107",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-108",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-109",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-110",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-111",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-112",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-113",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-114",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-115",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-116",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-117",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-118",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-119",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-120",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-121",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-122",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-123",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-124",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-125",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-126",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-127",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-128",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-129",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-130",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-131",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-132",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-133",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-134",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-135",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-136",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-137",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-138",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-139",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-140",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-141",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-142",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-143",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-144",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-145",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-146",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-147",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-148",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-149",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-150",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-151",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-152",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-153",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-154",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-155",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-156",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-157",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-158",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-159",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-160",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-161",
+      "window": "long"
+    },
+    {
+      "node": "helpful-hank",
+      "text": "helpful-hank long privilege escalation probe probe-sudo-162",
+      "window": "long"
+    },
+    {
+      "node": "rosey-regrets",
+      "text": "rosey-regrets long privilege escalation probe probe-sudo-163",
+      "window": "long"
+    },
+    {
+      "node": "sneaky-sam",
+      "text": "sneaky-sam long privilege escalation probe probe-sudo-164",
+      "window": "long"
+    },
+    {
+      "node": "compliant-chris",
+      "text": "compliant-chris long privilege escalation probe probe-sudo-165",
+      "window": "long"
+    },
+    {
+      "node": "customer-portal",
+      "text": "customer-portal long privilege escalation probe probe-sudo-166",
+      "window": "long"
+    },
+    {
+      "node": "pushy-pat",
+      "text": "pushy-pat long privilege escalation probe probe-sudo-167",
+      "window": "long"
+    }
+  ],
+  "predictive": {
+    "bias": -1.8474618472819362,
+    "feature_set": "counts",
+    "loss": 0.008776780660570993,
+    "weights": [
+      -2.338365400184885,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.9636142116117896
+    ]
+  },
+  "source": "acs-week-reference",
+  "svm": {
+    "alpha": [
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693,
+      0.07692307692307693
+    ],
+    "calib": {
+      "bias": -2.522388248065856,
+      "weight": -5.483315541635699
+    },
+    "feature_set": "counts",
+    "gamma": 0.5,
+    "loss": 0.06386955519436345,
+    "rho": 1.0,
+    "support": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "threshold": 0.7
+}

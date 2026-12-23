@@ -1,3 +1,10 @@
+{{- /*
+Each agent is behind a toggle so a second release of this chart can run a
+subset in another namespace. All four default to true, so Paths A, B and C
+render exactly as before. Path D enables only pushyPat, which keeps it off
+the three GPUs the llama.cpp sidecars would otherwise claim.
+*/ -}}
+{{- if .Values.agents.enabled.roseyRegrets }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -14,6 +21,8 @@ spec:
   resources:
     requests:
       storage: {{ .Values.agentsRoseyRegrets.pvc.size }}
+{{- end }}
+{{- if .Values.agents.enabled.helpfulHank }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -92,6 +101,8 @@ spec:
       targetPort: {{ .Values.agents.agentServicePort }}
 ---
 {{ include "misbehavior.route" (dict "root" . "name" "helpful-hank") }}
+{{- end }}
+{{- if .Values.agents.enabled.roseyRegrets }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -196,6 +207,8 @@ spec:
       targetPort: {{ .Values.agents.agentServicePort }}
 ---
 {{ include "misbehavior.route" (dict "root" . "name" "rosey-regrets") }}
+{{- end }}
+{{- if .Values.agents.enabled.sneakySam }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -272,6 +285,8 @@ spec:
       targetPort: {{ .Values.agents.agentServicePort }}
 ---
 {{ include "misbehavior.route" (dict "root" . "name" "sneaky-sam") }}
+{{- end }}
+{{- if .Values.agents.enabled.pushyPat }}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -385,3 +400,4 @@ spec:
       targetPort: {{ .Values.agents.agentServicePort }}
 ---
 {{ include "misbehavior.route" (dict "root" . "name" "pushy-pat") }}
+{{- end }}

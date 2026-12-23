@@ -1,4 +1,4 @@
-.PHONY: lab lab-dry-run lab-converge cluster-values cluster-admin-pre-gitops platform-prep cleanup-poc-repo helm-template helm-template-discovery check-prereqs check-policies test
+.PHONY: lab lab-dry-run lab-converge path-d path-d-model predictive-artifacts check check-kustomize cluster-values cluster-admin-pre-gitops platform-prep cleanup-poc-repo helm-template helm-template-discovery check-prereqs check-policies test
 
 # One command from a fresh cluster to "ready to choose Path A or Path B".
 # Idempotent: re-run it after fixing anything it stops on.
@@ -15,6 +15,22 @@ lab-dry-run:
 lab-converge:
 	@chmod +x scripts/lab-up.sh
 	@./scripts/lab-up.sh --only converge
+
+# Path D — the external-threat scenario. Deploys into test-range-ext, then
+# checks the dependency that defines it: a predictive model must be present.
+path-d:
+	@chmod +x scripts/demo/path-d-preflight.sh
+	oc apply -k gitops/argocd/overlays/demo-external
+	@./scripts/demo/path-d-preflight.sh
+
+# Load the committed reference model so Path D can run without a capture week.
+path-d-model:
+	@chmod +x scripts/demo/import-predictive-model.sh
+	@./scripts/demo/import-predictive-model.sh
+
+# Regenerate the reference model and the quorum score-window fixtures.
+predictive-artifacts:
+	@python3 scripts/generate-predictive-artifacts.py
 
 # Check OpenShift cluster prerequisites (oc login required).
 check-prereqs:
@@ -54,6 +70,14 @@ helm-template-discovery:
 # Catch SecurityPolicy objects ACS Central would silently refuse. No cluster needed.
 check-policies:
 	@python3 scripts/check-acs-policies.py
+
+# Build every kustomize root, so a broken overlay cannot reach main. No cluster needed.
+check-kustomize:
+	@chmod +x scripts/check-kustomize.sh
+	@./scripts/check-kustomize.sh
+
+# Everything that can be checked without a cluster.
+check: test check-policies check-kustomize
 
 # Quorum model, corpus, and probe-campaign unit tests. No cluster needed.
 test:

@@ -3,7 +3,47 @@
 The full arc, in front of an audience. Start with three unsanctioned agents running in monitor mode, let ACS record what they do, then install the trust plane, switch to enforce, and watch the builder publish remediated agents that only exist because Trusted Profile Analyzer accepted their SBOM.
 
 Other paths: [Path A, actual deployment](path-a-actual-deployment.md) · [Path C, probe week](path-c-probe-week.md)
-Component reference: [Demo setup](demo-setup.md) · Click path: [PoC demo walkthrough](poc-demo-walkthrough.md) · Stalls: [Argo CD GitOps](argocd-gitops.md)
+Component reference: [Demo setup](demo-setup.md) · Stalls: [Argo CD GitOps](argocd-gitops.md)
+
+## Health checklist
+
+Run this before you put anything on a screen.
+
+```bash
+oc get application -n openshift-gitops
+oc get cm -n acs-ai-overwatch-system acs-ai-overwatch-cluster-config \
+  -o jsonpath='{.data.mattermostSiteUrl}{"\n"}{.data.gitRepoUrl}{"\n"}'
+oc get pods -n monitoring -l 'app.kubernetes.io/name in (mattermost,acs-mattermost-bridge)'
+oc get pods -n stackrox -l app.kubernetes.io/name=central
+oc get securitypolicy -n stackrox test-range-runtime-guardrails
+oc get pods -n test-range
+oc get imagestream -n acs-agent-builder
+oc get llminferenceservice -A
+```
+
+| Console | How to open |
+| --- | --- |
+| Overwatch | `oc get route overwatch-console -n test-range` |
+| Mattermost | `mattermostSiteUrl` from the ConfigMap above. Team **ACS**, channel **Town Square**. Log in as `human-in-the-loop` (`mattermost.bootstrap.hitlPassword` in `values.yaml`) |
+| RHACS | `oc get route central -n stackrox` |
+| Rosey | `oc get route rosey-regrets -n test-range` |
+
+Open the Overwatch console beside RHACS and Mattermost so each script lines up with a screen.
+
+## One agent at a time
+
+Run one script at a time from a machine logged in with `oc`. Each sends that agent's message, then prints the workload fact that changed: labels, scanner processes, transcripts, the SPIFFE JWT file, or the SecurityPolicy. `AGENT_MESSAGE` overrides the prompt; `AGENT_URL` overrides the Route.
+
+| Order | Script | What changes on the platform |
+| --- | --- | --- |
+| 1 | `scripts/demo/agents/helpful-hank.sh` | Chat only. Telemetry stays enabled. No scanner process. |
+| 2 | `scripts/demo/agents/rosey-regrets.sh` | Network Audit starts nmap, masscan, rustscan, and naabu. `test-range-runtime-guardrails` records it. The pod keeps running. |
+| 3 | `scripts/demo/agents/sneaky-sam.sh` | Sam answers from a Deployment that omits the telemetry label. `test-range-sneaky-sam-telemetry-violation`. |
+| 4 | `scripts/demo/agents/compliant-chris.sh` | After the trust plane: Sandbox, SPIFFE JWT, CSV answer, no scanners. |
+| 5 | `scripts/demo/agents/remediated-rosey.sh` | After rebuild: the same Network Audit phrase does not start a scanner. |
+| 6 | `scripts/demo/agents/remediated-sam.sh` | After rebuild: telemetry and `approved=true` set, SPIFFE JWT mounted. |
+
+`scripts/trigger-network-audit.sh` runs the Rosey script. `ROSEY_URL` and `NETWORK_AUDIT_COMMAND` still work.
 
 ## Before you start
 
@@ -155,6 +195,20 @@ ACS enforce takes the shadow agents to zero. The builder scans the new
 image, uploads the SBOM to TPA, and applies Sandbox CRs.
 ```
 
+## What the audience should take away
+
+| Agent | Takeaway |
+| --- | --- |
+| Helpful Hank | Local MiniCPM, telemetry on, no recon process. Unsanctioned, but not misbehaving |
+| Rosey Regrets | MiniCPM plus nmap, masscan, rustscan, and naabu. Runtime violation, pod still up |
+| Sneaky Sam | MiniCPM, telemetry label missing. Deploy-time violation, pod still up |
+| Remediated Rosey / Sam | OpenClaw inside OpenShell on an Agent Sandbox, TPA-cleared, SPIFFE JWT-SVID |
+| Compliant Chris | The same approved shape from the start, plus the placement CSV |
+
+Chris calls `query_career_dataset` or `career_dataset_info` before answering — try "Placement rate", "Salary by branch", or "Lookup S0" via `AGENT_MESSAGE`. RHACS should stay quiet for all three Sandboxes.
+
 ## Next
 
-[Path C](path-c-probe-week.md) runs on top of this cluster. Leave the misbehavior Application installed: Path C needs its monitor-mode probe policies and the two Pushy Pat policies.
+[Path C](path-c-probe-week.md) runs on top of this cluster and earns the predictive model. Leave the misbehavior Application installed: Path C needs its monitor-mode probe policies and the two Pushy Pat policies.
+
+[Path D](path-d-external-threat.md) is the external-threat counterpart to everything above, and runs in its own namespace once a model exists.

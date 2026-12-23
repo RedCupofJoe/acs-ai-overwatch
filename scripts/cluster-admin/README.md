@@ -98,5 +98,5 @@ These scripts automate the pre-GitOps bootstrap. GPU MachineSet and NFD instance
 |-------|--------|
 | OpenShift AI 3.5, GPUs, DataScienceCluster | [Red Hat OpenShift AI setup for a clean build](../../docs/redhat-openshift-ai.md) |
 | Agents, images, Mattermost, ACS, TPA | [Demo setup](../../docs/demo-setup.md) |
-| Presenting the story | [PoC demo walkthrough](../../docs/poc-demo-walkthrough.md) |
+| Presenting the story | [Path B, live demo](../../docs/path-b-live-demo.md) |
 | After PoC (repo reset) | [cleanup-poc-repo.sh](../cleanup-poc-repo.sh) — baseline GitOps, no cluster changes |
