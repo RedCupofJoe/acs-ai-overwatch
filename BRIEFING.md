@@ -2,7 +2,7 @@
 
 Read this before reviewing the repository. The product name is **Agentic Security-In-Depth Demo**. The git directory, Helm charts, namespaces, and Argo applications stay `acs-ai-overwatch`.
 
-This file is the intent. [README.md](README.md) is the menu of what to run. [docs/demo-setup.md](docs/demo-setup.md) is how the cluster is installed. [docs/poc-demo-walkthrough.md](docs/poc-demo-walkthrough.md) is the click path.
+This file is the intent. [README.md](README.md) is the menu of what to run. [docs/demo-setup.md](docs/demo-setup.md) is how the cluster is installed. The four `docs/path-*.md` runbooks are how each story is run.
 
 ## What we are trying to accomplish
 
@@ -39,7 +39,13 @@ Pushy Pat's alert does not rebuild Rosey or Sam. The 3 of 3 kickoff is `scripts/
 
 - **Path A** installs the platform, the trust plane, and Compliant Chris. Hank, Rosey, and Sam are absent.
 - **Path B** starts with the shadow agents in monitor mode, then adds the trust plane and the rebuild once the violations are on screen.
-- **Path C** is the preparation on a cluster that is already on Path A or Path B. It rebuilds `ai-blurb`, `predictive-mcp`, and `pushy-pat`, points Logging at real object storage, starts the outside probe, and waits until day 5 publishes `source: acs-week`. Pushy Pat runs after Path C.
+- **Path D** is the external threat; A, B and C are internal ones. It runs in its own namespace, `test-range-ext`, as a second release of the misbehavior chart with every ACS policy name overridden, so it never collides with the other paths. It **depends on a predictive model and refuses to run without one** — either a capture from Path C (`source: acs-week`) or the committed reference artifact (`source: acs-week-reference`). That dependency is the point: Path D's claim is that a live attack is recognised by matching it against accumulated evidence, and with no evidence there is nothing to match. `scripts/demo/path-d-preflight.sh` is the gate.
+
+  Path C earns the model once; Path D spends it in minutes, repeatably. A review should judge Path D on whether the dependency is real — whether it can be made to produce 3 of 3 without a model, or with a fixture standing in for the week.
+
+- **Path C** runs on a cluster that is already on Path B. Path A is not sufficient: `pushy-pat` and both `workload-traffic-probe` policies ship only in the misbehavior chart, which Path A excludes. Its goal is to get as close to a real engagement as a lab allows and to exercise the whole workload at once: a genuinely external cluster, a week of low-and-slow traffic where the probe is one call in twenty, models trained on the ACS alerts that traffic actually raised, and an inside attacker who only moves once that evidence exists. It rebuilds `ai-blurb`, `predictive-mcp`, and `pushy-pat`, points Logging at real object storage, starts the outside probe, and waits until day 5 publishes `source: acs-week`. Pushy Pat runs after Path C.
+
+  A review should judge Path C against that goal. Anything that quietly replaces real signal with a fixture, shortens the week, or lets one control stand in for another is a defect here even when the demo still reaches 3 of 3.
 
 The outside CronJob is applied to the second cluster from `gitops/traffic-generator/`. It is not an Argo application on this cluster. The foothold token is created at runtime for ServiceAccount `exterior-probe` in `workload-traffic` and is not committed. That account can create and delete pods, and update the call log, in that namespace only.
 

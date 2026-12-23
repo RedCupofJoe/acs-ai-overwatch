@@ -1,17 +1,38 @@
-# Path C — the probe week and the 3 of 3 vote
+# Path C — the capture
 
-A second OpenShift cluster calls this one every hour for seven days. On day 5 the predictive model trains from the ACS alerts those calls produced. Then Pushy Pat runs a payload from inside, ACS stops it, and that stop plus the week's evidence is enough for three independent votes to agree.
+**Path C earns the predictive model. [Path D](path-d-external-threat.md) spends it.**
 
-Path C is the only part of the demo that takes real calendar time. **Start it a week before you need it.**
+Run Path C once per cluster. It takes a week, because a week of evidence is the thing being produced. After it finishes, Path D can run the external-threat scenario against that model in minutes, as often as you like — so the seven days are paid once, not once per audience.
 
-Other paths: [Path A](path-a-actual-deployment.md) · [Path B](path-b-live-demo.md)
+Path C exists to get as close to a real engagement as a lab allows, and to exercise the whole workload rather than one control at a time.
+
+A second OpenShift cluster, genuinely outside the trust boundary and holding nothing but a scoped token, calls this one every hour for seven days. Nineteen of those calls an hour are ordinary page reads and one is a privilege-escalation attempt, so the signal the models have to find is about five percent of the traffic and is buried in the rest of it. On day 5 the predictive model trains on the ACS alerts those probes actually produced. Only then does Pushy Pat, an attacker already inside the cluster, run the hard payload. ACS stops it, and that stop plus a week of accumulated evidence is what carries three independent votes to agreement.
+
+## Why this path exists
+
+Path A and Path B each prove that a control works. Path C is the one that shows them working together, on real signal, in the order they would really fire.
+
+| A staged demo | Path C |
+| --- | --- |
+| Traffic generated on the same cluster | A separate cluster outside the trust boundary, with a token scoped to one namespace |
+| An obvious burst of attack traffic | A week of low and slow activity, one probe per nineteen ordinary reads |
+| Models scored against a committed fixture | Models trained on the ACS alerts the probes actually raised, published as `source: acs-week` |
+| One actor | Two. Reconnaissance from outside, then an attacker already inside |
+| One control demonstrated | Detection, enforcement, two trained models, and a human approval gate, each in its real role |
+| Minutes | Seven days, because that is how long the evidence takes to accumulate |
+
+The cost of that realism is calendar time, and it is the only part of the demo that has one. **Start Path C a week before you need it.**
+
+Other paths: [Path A](path-a-actual-deployment.md) · [Path B](path-b-live-demo.md) · [Path D, what this feeds](path-d-external-threat.md)
+
+> **In a hurry?** If you need the external-threat story before a capture week can finish, Path D accepts a committed reference model instead: `scripts/demo/import-predictive-model.sh`. It is labelled `acs-week-reference`, not `acs-week`, so it is never mistaken for evidence this cluster gathered.
 Component reference: [Demo setup](demo-setup.md) · Stalls: [Argo CD GitOps](argocd-gitops.md)
 
 ## Before you start
 
 | Requirement | Check |
 | --- | --- |
-| Path A or Path B is converged | `oc get application -n openshift-gitops` |
+| **Path B** is converged | `oc get application acs-ai-overwatch-misbehavior -n openshift-gitops`. Path A is not enough: `pushy-pat` and both `workload-traffic-probe` policies ship only in the misbehavior chart, which Path A deliberately excludes |
 | Quorum defense is on | `components.quorumDefense.enabled` is true in `values-poc.yaml` |
 | The misbehavior chart is applied | Its monitor-mode probe policies and the two Pushy Pat policies are what the week depends on |
 | A second OpenShift cluster | An ordinary cluster. It only needs to run a CronJob and reach this cluster's API and routes |

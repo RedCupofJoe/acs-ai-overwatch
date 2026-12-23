@@ -4,7 +4,7 @@ OpenShift AI 3.5 (`stable-3.5`) on a cluster that has never had Red Hat OpenShif
 
 Start from [Red Hat OpenShift](redhat-openshift.md). After this guide, install the demo with [Demo setup](demo-setup.md).
 
-Other guides: [Argo CD GitOps](argocd-gitops.md) · [PoC demo walkthrough](poc-demo-walkthrough.md)
+Other guides: [Argo CD GitOps](argocd-gitops.md) · [Path B, live demo](path-b-live-demo.md)
 
 ## What this build includes
 

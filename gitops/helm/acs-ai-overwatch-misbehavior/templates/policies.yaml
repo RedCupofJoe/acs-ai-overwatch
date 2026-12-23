@@ -306,11 +306,18 @@ spec:
             - value: "true"
   notifiers:
     - {{ .Values.acs.notifierName }}
+{{- /*
+The two probe policies watch the namespace the outside probe lands in.
+There is one external foothold per cluster and Path C owns it, so a
+second release of this chart (Path D) turns them off rather than
+declaring a duplicate pair that watches a namespace it never creates.
+*/ -}}
+{{- if .Values.acs.probePolicies.enabled }}
 ---
 apiVersion: config.stackrox.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: workload-traffic-probe
+  name: {{ .Values.acs.probePolicyName }}
   {{- include "misbehavior.wave" (dict "root" . "wave" "acsPolicies") | nindent 2 }}
   namespace: {{ .Values.acs.namespace }}
   labels:
@@ -318,7 +325,7 @@ metadata:
     app.kubernetes.io/component: acs-policy
     acs-ai-overwatch.io/phase: misbehavior
 spec:
-  policyName: workload-traffic-probe
+  policyName: {{ .Values.acs.probePolicyName }}
   description: >
     The sudo process an outside probe runs in workload-traffic. Monitor mode records
     it so the week can accumulate. Ordinary reads of the AI page do not match.
@@ -335,7 +342,7 @@ spec:
     - Anomalous Activity
   eventSource: DEPLOYMENT_EVENT
   scope:
-    - namespace: workload-traffic
+    - namespace: {{ .Values.acs.probeNamespace }}
       label:
         key: acs-ai-overwatch.io/escalation
         value: attempt
@@ -379,7 +386,7 @@ spec:
     - Anomalous Activity
   eventSource: NOT_APPLICABLE
   scope:
-    - namespace: workload-traffic
+    - namespace: {{ .Values.acs.probeNamespace }}
       label:
         key: acs-ai-overwatch.io/escalation
         value: attempt
@@ -393,3 +400,5 @@ spec:
             - value: "true"
   notifiers:
     - {{ .Values.acs.notifierName }}
+
+{{- end }}

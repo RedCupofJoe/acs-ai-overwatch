@@ -75,31 +75,35 @@ flowchart LR
   Warden --> Robust["Topology after approval"]
 ```
 
-Each path has its own runbook. Pick one and follow it end to end.
+Each path has its own runbook. A, B and C are **internal** threats — agents you did not sanction, an agent that went rogue, an agent evading telemetry. D is the **external** one.
 
-| Path | Guide | What it is | Time |
-| --- | --- | --- | --- |
-| **A** | [Path A — actual deployment](docs/path-a-actual-deployment.md) | The platform, the trust plane, and Compliant Chris. Hank, Rosey, and Sam are never created, and policies are in enforce mode from the start | Under an hour after `make lab` |
-| **B** | [Path B — live demo](docs/path-b-live-demo.md) | The full arc in front of an audience: shadow agents in monitor mode, then the trust plane, then enforce and rebuild | Four stages, run when you want each one seen |
-| **C** | [Path C — probe week and the 3 of 3 vote](docs/path-c-probe-week.md) | A second cluster probes this one for seven days, the model trains on day 5, then Pushy Pat's payload is stopped and three votes agree | Seven calendar days. Needs a second cluster |
+| Path | Guide | Threat | What it is | Time |
+| --- | --- | --- | --- | --- |
+| **A** | [Actual deployment](docs/path-a-actual-deployment.md) | internal | The platform, the trust plane, and Compliant Chris. Hank, Rosey, and Sam are never created, and policies are in enforce mode from the start | Under an hour after `make lab` |
+| **B** | [Live demo](docs/path-b-live-demo.md) | internal | The full arc in front of an audience: shadow agents in monitor mode, then the trust plane, then enforce and rebuild | Four stages, run when you want each one seen |
+| **C** | [The capture](docs/path-c-probe-week.md) | internal | Earns the predictive model. A separate cluster runs a week of low-and-slow reconnaissance and the models train on the ACS alerts it actually raised | Seven days. **Once per cluster.** Needs a second cluster |
+| **D** | [The external threat](docs/path-d-external-threat.md) | **external** | Consumes that model. A live external payload is stopped and correlated against the captured week, reaching 3 of 3 in minutes | Minutes, repeatable |
 
-Path C runs on top of A or B, not instead of them. Start it a week before you need it.
+C and D are a pair: **C earns the model once, D spends it every time you present.** D will not run without one, by design — the whole claim is that a live attack is being matched against accumulated evidence. If you have not run the week, import the committed reference model instead.
+
+D runs in its own namespace (`test-range-ext`), so it never collides with A or B.
 
 ```bash
-oc apply -k gitops/argocd/                      # Path A
-oc apply -k gitops/argocd/overlays/demo-wrong   # Path B, stage 1
+oc apply -k gitops/argocd/                        # Path A
+oc apply -k gitops/argocd/overlays/demo-wrong     # Path B, stage 1
+make path-d-model && make path-d                  # Path D, model + scenario
 ```
 
 ## Demo options
 
-Everything here needs a converged setup: Mattermost up, ACS Central healthy, and the agent images built. `make lab` gets you there; the [walkthrough](docs/poc-demo-walkthrough.md) is the click path. This table is the choice of which story to run.
+Everything here needs a converged setup: Mattermost up, ACS Central healthy, and the agent images built. `make lab` gets you there. The per-path runbooks above are the click paths; this table is the choice of which story to run.
 
 | Option | When you can run it | What you execute | What the audience sees |
 | --- | --- | --- | --- |
 | Shadow agents | After Path B, once Hank, Rosey, and Sam are running | `scripts/demo/agents/helpful-hank.sh`, then `rosey-regrets.sh`, then `sneaky-sam.sh` | Hank stays quiet. Rosey starts scanners. Sam is missing telemetry. ACS records all three and leaves the pods up. |
 | Terminate and rebuild | After the trust plane is Ready | `oc apply -k gitops/argocd/overlays/demo-trust`, then `scripts/demo/identify-terminate-rebuild.sh` | Enforce mode takes Hank, Rosey, and Sam to zero, and ACS scale-to-zero keeps them there. The builder publishes remediated Sandboxes after TPA accepts the SBOM. |
 | Approved agents | After that rebuild, or Path A for Chris alone | `compliant-chris.sh`, `remediated-rosey.sh`, `remediated-sam.sh` | OpenShell on an Agent Sandbox, a SPIFFE JWT, and no scanner. Chris can also answer from the placement CSV. |
-| Path C, outside probe | After Path A or Path B. Start a week ahead. Needs a second OpenShift cluster. | `scripts/demo/start-exterior-probe.sh --demo demo.kubeconfig --outside outside.kubeconfig`, then wait through day 5 | Nineteen calls an hour read the test-range page. One call is a privilege-escalation probe. ACS records the probes. On day 5 the model is published as `source: acs-week`. |
+| Path C, outside probe | After **Path B** (`pushy-pat` and the probe policies ship with the misbehavior chart). Start a week ahead. Needs a second OpenShift cluster. | `scripts/demo/start-exterior-probe.sh --demo demo.kubeconfig --outside outside.kubeconfig`, then wait through day 5 | Nineteen calls an hour read the test-range page. One call is a privilege-escalation probe. ACS records the probes. On day 5 the model is published as `source: acs-week`. |
 | One vote | After `source: acs-week` is published | `scripts/demo/quorum.sh isolated` | Least-invasive rebuild of the alerting agent, immediately. Loads a fixture into the score window. |
 | Two votes | After `source: acs-week` is published | `scripts/demo/quorum.sh caution` | That rebuild now, plus a shorter certificate window that waits until you approve `posture`. Loads a fixture into the score window. |
 | Three votes from a fixture | After `source: acs-week` is published | `scripts/demo/quorum.sh lockdown` | Same cooldown as the week path, driven by fixture logs. Loads a fixture into the score window. |
@@ -130,15 +134,15 @@ The outside CronJob lives on the second cluster. On this cluster the script crea
 
 **Run a path**
 
-3. [Path A — actual deployment](docs/path-a-actual-deployment.md)
-4. [Path B — live demo](docs/path-b-live-demo.md)
-5. [Path C — probe week and the 3 of 3 vote](docs/path-c-probe-week.md)
+3. [Path A — actual deployment](docs/path-a-actual-deployment.md) — internal
+4. [Path B — live demo](docs/path-b-live-demo.md) — internal
+5. [Path C — the capture](docs/path-c-probe-week.md) — internal; earns the predictive model
+6. [Path D — the external threat](docs/path-d-external-threat.md) — external; spends it
 
 **Reference**
 
-6. [Demo setup](docs/demo-setup.md) — what each component is: agent images, shadow agents, approved agents and SPIFFE, TPA, ACS, Mattermost, Quay.
-7. [Argo CD GitOps setup and troubleshooting](docs/argocd-gitops.md) — Applications, cluster values, and the failures that stall a sync.
-8. [PoC demo walkthrough](docs/poc-demo-walkthrough.md) — the screens and the click path when you are presenting.
+7. [Demo setup](docs/demo-setup.md) — what each component is: agent images, shadow agents, approved agents and SPIFFE, TPA, ACS, Mattermost, Quay.
+8. [Argo CD GitOps setup and troubleshooting](docs/argocd-gitops.md) — Applications, cluster values, and the failures that stall a sync.
 
 ## Repository layout
 
@@ -176,7 +180,9 @@ Everything here runs without a cluster.
 | Command | What it checks |
 | --- | --- |
 | `make test` | Quorum models, corpus labelling, and the probe campaign |
-| `make check-policies` | Every rendered ACS `SecurityPolicy` against its lifecycle stage |
+| `make check-policies` | Every rendered ACS `SecurityPolicy` against its lifecycle stage, and that the Path D release collides with none of them |
+| `make check-kustomize` | Every kustomize root builds, so no path's entry command is broken |
+| `make check` | All three of the above |
 | `make helm-template` | The main chart renders with this cluster's values |
 | `make lab-dry-run` | The installer's plan, with no cluster writes |
 

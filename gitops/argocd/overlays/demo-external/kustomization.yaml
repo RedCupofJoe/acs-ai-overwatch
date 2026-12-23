@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Path D — the external-threat scenario, in its own namespace.
+#
+# Additive: apply this on top of a cluster that already has the platform.
+# It does not install the platform, the trust plane, or the internal shadow
+# agents, and it does not touch anything Paths A/B/C own.
+#
+# Path D depends on a predictive model. Run the preflight first:
+#   scripts/demo/path-d-preflight.sh
+resources:
+  - application-external.yaml

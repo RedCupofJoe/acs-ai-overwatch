@@ -1,0 +1,40 @@
+# Path D — the external-threat scenario.
+#
+# A second release of this chart, in its own namespace, so Path D can run
+# beside Paths A/B/C instead of fighting them for namespaces and ACS policy
+# names. Used by gitops/argocd/overlays/demo-external and by
+# scripts/check-acs-policies.py, which asserts these names collide with
+# nothing in the default release.
+#
+# Every policyName in ACS Central is global. If one of these is left at its
+# default, the two releases own the same policy object and whichever syncs
+# last wins. That is why all seven are overridden, not just the ones Path D
+# actually uses.
+
+agents:
+  namespace: test-range-ext
+  # Pushy Pat is the foothold the external attacker reaches. The three shadow
+  # agents are an internal-threat story and stay in Paths A/B — leaving them
+  # off also keeps Path D from claiming three GPUs.
+  enabled:
+    helpfulHank: false
+    roseyRegrets: false
+    sneakySam: false
+    pushyPat: true
+
+# Path D is a detection-and-response story, not a governance one. The
+# shadow-agent teardown has nothing to act on here.
+enforcement:
+  mode: monitor
+
+acs:
+  runtimePolicyName: test-range-ext-runtime-guardrails
+  telemetryPolicyName: test-range-ext-agent-telemetry-required
+  sneakySamPolicyName: test-range-ext-sneaky-sam-telemetry-violation
+  shadowShutdownPolicyName: test-range-ext-shadow-agent-shutdown
+  pushyPatPolicyName: test-range-ext-pushy-pat-privilege-escalation
+  pushyPatPrivilegedPolicyName: test-range-ext-pushy-pat-privileged-workload
+  # The outside foothold is shared. Path C's release owns the probe policies
+  # for workload-traffic; Path D watches the target namespace, not the probe.
+  probePolicies:
+    enabled: false

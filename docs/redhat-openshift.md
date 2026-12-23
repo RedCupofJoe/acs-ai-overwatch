@@ -2,7 +2,7 @@
 
 Cluster foundation for ACS AI Overwatch. OpenShift AI on a clean cluster is the [next guide](redhat-openshift-ai.md).
 
-Other guides: [Demo setup](demo-setup.md) · [Argo CD GitOps](argocd-gitops.md) · [PoC demo walkthrough](poc-demo-walkthrough.md)
+Other guides: [Demo setup](demo-setup.md) · [Argo CD GitOps](argocd-gitops.md) · [Path B, live demo](path-b-live-demo.md)
 
 ## Version
 

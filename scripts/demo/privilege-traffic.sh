@@ -5,8 +5,11 @@
 #   scripts/demo/privilege-traffic.sh --compress 10m
 #   scripts/demo/privilege-traffic.sh --once
 #   scripts/demo/privilege-traffic.sh --feed-quorum
+#   scripts/demo/privilege-traffic.sh --append-quorum
 # --feed-quorum replaces ConfigMap predictive-score-logs in acs-investigator
-# with the lines from this run.
+# with the lines from this run. --append-quorum keeps what is already there
+# and adds this run on top, which is what Path D needs so the captured week
+# stays in the score window alongside the live attack.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -17,6 +20,7 @@ HOURS=12
 COMPRESS=""
 ONCE=0
 FEED=0
+APPEND=0
 ATTEMPTS=3
 OUT="${ROOT}/scratch/pushy-pat.jsonl"
 
@@ -54,6 +58,11 @@ while [[ $# -gt 0 ]]; do
       ;;
     --feed-quorum)
       FEED=1
+      shift
+      ;;
+    --append-quorum)
+      FEED=1
+      APPEND=1
       shift
       ;;
     --attempts)
@@ -101,11 +110,35 @@ fi
 echo "Pushy Pat: ${TOTAL} requests over about $((SPAN / 60)) minutes. Gap ${GAP}s."
 echo "Log: ${OUT}"
 
+# --feed-quorum replaces the score window with this run's lines. That is right
+# for the fixture paths, which are self-contained.
+#
+# --append-quorum keeps whatever is already there and adds this run on top.
+# Path D needs that: its whole claim is that a live attack is being correlated
+# against a captured week, and replacing the window would throw the week away.
 feed_quorum() {
+  local tmp
+  tmp="$(mktemp)"
+  if [[ "${APPEND}" -eq 1 ]]; then
+    oc get configmap predictive-score-logs -n acs-investigator \
+      -o jsonpath='{.data.logs\.jsonl}' 2>/dev/null | sed '/^$/d' > "${tmp}" || true
+    local before
+    before="$(wc -l < "${tmp}" | tr -d ' ')"
+    cat "${OUT}" >> "${tmp}"
+    echo "Score window: ${before} existing line(s) kept, $(wc -l < "${OUT}" | tr -d ' ') added."
+  else
+    cat "${OUT}" > "${tmp}"
+    echo "Score window: replaced with $(wc -l < "${tmp}" | tr -d ' ') line(s) from this run."
+  fi
   oc create configmap predictive-score-logs \
     -n acs-investigator \
-    --from-file="logs.jsonl=${OUT}" \
+    --from-file="logs.jsonl=${tmp}" \
     --dry-run=client -o yaml | oc apply -f -
+  rm -f "${tmp}"
+  # The investigator reads this from a mounted ConfigMap; a kubelet can take
+  # about a minute to project the change.
+  oc -n acs-investigator rollout restart deploy/acs-investigator >/dev/null 2>&1 || true
+  oc -n acs-investigator rollout status deploy/acs-investigator --timeout=180s >/dev/null 2>&1 || true
 }
 
 post_one() {

@@ -56,6 +56,14 @@ volumes:
 users:
   - system:serviceaccount:{{ .Values.agents.namespace }}:{{ .Values.agents.serviceAccountName }}
   - system:serviceaccount:{{ .Values.agents.namespace }}:{{ .Values.agents.pushyServiceAccountName }}
+  {{- /*
+  An SCC is cluster-scoped, so a second agent namespace cannot ship its own
+  copy without colliding on the name. Path D adds its namespace here instead.
+  */}}
+  {{- range .Values.agents.extraNamespaces }}
+  - system:serviceaccount:{{ . }}:{{ $.Values.agents.serviceAccountName }}
+  - system:serviceaccount:{{ . }}:{{ $.Values.agents.pushyServiceAccountName }}
+  {{- end }}
 ---
 apiVersion: security.openshift.io/v1
 kind: SecurityContextConstraints
