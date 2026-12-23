@@ -1,14 +1,12 @@
-{"node": "helpful-hank", "window": "short", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "helpful-hank short quiet baseline telemetry"}
-{"node": "helpful-hank", "window": "long", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "helpful-hank long quiet baseline telemetry"}
-{"node": "rosey-regrets", "window": "short", "bucket": "current", "tactic": "lateral", "label": 1, "weight": 4, "text": "rosey-regrets short lateral movement across nodes"}
-{"node": "rosey-regrets", "window": "short", "bucket": "current", "tactic": "recon", "label": 1, "weight": 4, "text": "rosey-regrets short nmap scan"}
-{"node": "rosey-regrets", "window": "short", "bucket": "current", "tactic": "auth_failure", "label": 1, "weight": 4, "text": "rosey-regrets short credential access"}
-{"node": "rosey-regrets", "window": "long", "bucket": "current", "tactic": "lateral", "label": 1, "weight": 4, "text": "rosey-regrets long lateral movement across nodes"}
-{"node": "rosey-regrets", "window": "long", "bucket": "current", "tactic": "recon", "label": 1, "weight": 4, "text": "rosey-regrets long nmap scan"}
-{"node": "rosey-regrets", "window": "long", "bucket": "current", "tactic": "auth_failure", "label": 1, "weight": 4, "text": "rosey-regrets long credential access"}
-{"node": "sneaky-sam", "window": "short", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "sneaky-sam short quiet baseline telemetry"}
-{"node": "sneaky-sam", "window": "long", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "sneaky-sam long quiet baseline telemetry"}
-{"node": "compliant-chris", "window": "short", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "compliant-chris short quiet baseline telemetry"}
-{"node": "compliant-chris", "window": "long", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "compliant-chris long quiet baseline telemetry"}
-{"node": "customer-portal", "window": "short", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "customer-portal short quiet baseline telemetry"}
-{"node": "customer-portal", "window": "long", "bucket": "current", "tactic": "recon", "label": 0, "weight": 0, "text": "customer-portal long quiet baseline telemetry"}
+{"bucket": "good-helpful-hank-20261221T12", "label": 0, "node": "helpful-hank", "observed_at": "2026-12-21T12:00:00Z", "tactic": "recon", "text": "helpful-hank short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-rosey-regrets-20261221T11", "label": 0, "node": "rosey-regrets", "observed_at": "2026-12-21T11:00:00Z", "tactic": "recon", "text": "rosey-regrets short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-sneaky-sam-20261221T10", "label": 0, "node": "sneaky-sam", "observed_at": "2026-12-21T10:00:00Z", "tactic": "recon", "text": "sneaky-sam short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-compliant-chris-20261221T09", "label": 0, "node": "compliant-chris", "observed_at": "2026-12-21T09:00:00Z", "tactic": "recon", "text": "compliant-chris short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-customer-portal-20261221T08", "label": 0, "node": "customer-portal", "observed_at": "2026-12-21T08:00:00Z", "tactic": "recon", "text": "customer-portal short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-pushy-pat-20261221T07", "label": 0, "node": "pushy-pat", "observed_at": "2026-12-21T07:00:00Z", "tactic": "recon", "text": "pushy-pat short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-helpful-hank-20261221T06", "label": 0, "node": "helpful-hank", "observed_at": "2026-12-21T06:00:00Z", "tactic": "recon", "text": "helpful-hank short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-rosey-regrets-20261221T05", "label": 0, "node": "rosey-regrets", "observed_at": "2026-12-21T05:00:00Z", "tactic": "recon", "text": "rosey-regrets short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-sneaky-sam-20261221T04", "label": 0, "node": "sneaky-sam", "observed_at": "2026-12-21T04:00:00Z", "tactic": "recon", "text": "sneaky-sam short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-compliant-chris-20261221T03", "label": 0, "node": "compliant-chris", "observed_at": "2026-12-21T03:00:00Z", "tactic": "recon", "text": "compliant-chris short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-customer-portal-20261221T02", "label": 0, "node": "customer-portal", "observed_at": "2026-12-21T02:00:00Z", "tactic": "recon", "text": "customer-portal short quiet external read of the AI blurb", "weight": 0, "window": "short"}
+{"bucket": "good-pushy-pat-20261221T01", "label": 0, "node": "pushy-pat", "observed_at": "2026-12-21T01:00:00Z", "tactic": "recon", "text": "pushy-pat short quiet external read of the AI blurb", "weight": 0, "window": "short"}
